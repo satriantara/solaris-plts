@@ -368,11 +368,24 @@
             <div id="wadah-kelas-digital" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
                 
                 <!-- Slot Kosong (Hapus kotak di bawah ini jika sudah mulai menambahkan kartu kelas) -->
-                <div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/40 p-12 text-center">
-                    <i class="fa-solid fa-chalkboard-user text-2xl text-slate-400 mb-3"></i>
-                    <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Belum ada kelas digital</p>
-                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Halaman ini siap Anda isi dengan tautan kelas atau jadwal pertemuan.</p>
-                </div>
+                        <button type="button" onclick="bukaMateri('Kelas Digital', 'JUDUL KELAS / SESI', 'https://satriantara.github.io/LMS-PLTS/')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
+                            <i class="fa-solid fa-chalkboard-user text-[11px]"></i>
+                            <span>Kelas Digital</span>
+                        </span>
+                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                            LMS PLTS
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                            Kelas digital PLTS.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        <span>Masuk Kelas</span>
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                </button>
 
                 <!-- =====================================================================
                      3. TEMPLATE TAMBAH KELAS DIGITAL
