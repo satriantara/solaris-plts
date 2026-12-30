@@ -1,954 +1,1775 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solaris — Belajar PLTS Digital</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMS PLTS - Energi Baru Terbarukan (Sinkronisasi Penuh)</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --surface: #ffffff;
+    --surface-2: #f8faf9;
+    --border: #e2e8e6;
+    --text: #162321;
+    --muted: #5d6f6c;
+    --teal: #0f766e;
+    --teal-dark: #0b5a54;
+    --emerald: #059669;
+    --emerald-soft: #e6f7f1;
+    --amber: #f59e0b;
+    --amber-dark: #b45309;
+    --amber-soft: #fef3c7;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 35, 30, 0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+  a { color: var(--blue); }
+  button, input, select, textarea { font-family: inherit; font-size: 13.5px; }
+  .hidden { display: none !important; }
 
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  /* Navbar */
+  .navbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; box-shadow: 0 1px 4px rgba(0,0,0,.03); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .brand-logo { width: 38px; height: 38px; border-radius: 10px; background: var(--amber); color: #1f2937; display: grid; place-items: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+  .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); }
+  .nav-links { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; }
+  .nav-btn { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: .15s; white-space: nowrap; }
+  .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+  .nav-btn.active { background: var(--emerald-soft); color: var(--teal); border-color: #a7e3cf; }
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .timer-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #94a3b8; }
+  .dot.ok { background: var(--emerald); }
+  .dot.pending { background: var(--amber); }
+  .dot.err { background: var(--red); }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding-left: 8px; border-left: 1px solid var(--border); }
+  .user-name { font-weight: 700; font-size: 12.5px; line-height: 1.15; }
+  .user-role { font-size: 11px; color: var(--muted); }
 
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  /* Layout & Cards */
+  .container { max-width: 1220px; margin: 20px auto; padding: 0 16px 48px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card-amber-top { border-top: 4px solid var(--amber); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .h-title { font-size: 18px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .h-sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  /* Buttons & Inputs */
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: .15s; white-space: nowrap; }
+  .btn:hover { filter: brightness(0.97); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-amber { background: var(--amber); border-color: var(--amber); color: #1f2937; }
+  .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-danger { background: var(--red-soft); border-color: #fecaca; color: var(--red); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .input, select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: #fff; color: var(--text); outline: none; }
+  .input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,118,110,.1); }
+  textarea { min-height: 82px; resize: vertical; }
+
+  /* Badges & Banners */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .b-green { background: var(--emerald-soft); color: var(--teal); }
+  .b-amber { background: var(--amber-soft); color: var(--amber-dark); }
+  .b-blue { background: var(--blue-soft); color: #0369a1; }
+  .b-red { background: var(--red-soft); color: var(--red); }
+  .b-gray { background: #f1f5f9; color: #475569; }
+  .banner-blue { background: #eff8ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 12.8px; color: #0c4a6e; }
+  .banner-green { background: var(--emerald-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.8px; color: var(--teal-dark); }
+
+  /* Filter Pills */
+  .pill-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .pill { border: 1px solid var(--border); background: #fff; color: var(--muted); padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .pill.active-amber { background: var(--amber); border-color: var(--amber); color: #1f2937; }
+  .pill.active-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .pill.active-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; min-width: 780px; }
+  th { text-align: left; padding: 10px 12px; background: var(--surface-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 12px; border-bottom: 1px solid #edf2f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .subtext { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Auth Screen */
+  .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 14px; }
+  .auth-card { width: 100%; max-width: 480px; background: #fff; border: 1px solid var(--border); border-top: 5px solid var(--amber); border-radius: 18px; padding: 26px; box-shadow: 0 12px 32px rgba(15,35,30,.08); }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 11px; margin: 16px 0; }
+  .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 8px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .auth-tab.active { background: #fff; color: var(--teal); box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+
+  /* Meeting & Progress */
+  .meeting-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: .15s; }
+  .meeting-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .progress-bar { height: 8px; background: #e8eeec; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width .25s; }
+  .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--teal); line-height: 1.2; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* Quiz & Game */
+  .q-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--surface-2); }
+  .opt-lbl { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); background: #fff; border-radius: 9px; margin-top: 6px; cursor: pointer; }
+  .opt-lbl:hover { border-color: var(--teal); }
+  .forum-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
+  .forum-reply { margin-left: 22px; margin-top: 10px; padding: 10px 12px; background: var(--surface-2); border-left: 3px solid var(--teal); border-radius: 0 10px 10px 0; }
+  .mat-item { border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* Modal & Toast */
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,22,.48); display: grid; place-items: center; z-index: 80; padding: 16px; }
+  .modal { background: #fff; border-radius: 16px; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 99; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+  .toast { background: #132220; color: #fff; padding: 11px 14px; border-radius: 11px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.2); border-left: 4px solid var(--emerald); }
+  .toast.warn { border-left-color: var(--amber); }
+  .toast.err { border-left-color: var(--red); }
+  .code-pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; max-height: 260px; }
+  .sync-row { display: grid; grid-template-columns: 1.8fr 1fr 0.7fr auto auto; gap: 10px; align-items: end; }
+  .sync-row.siswa { grid-template-columns: 2fr auto auto; }
+  @media (max-width: 900px) {
+    .sync-row, .sync-row.siswa { grid-template-columns: 1fr; }
+    .user-chip { border-left: none; padding-left: 0; }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+<body>
 
-    <!-- ==================== HEADER: LOGO SOLARIS & TOMBOL TEMA ==================== -->
-    <header class="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <!-- Logo Solaris + Ikon Matahari (Klik untuk kembali ke Beranda) -->
-            <button type="button" onclick="bukaHalaman('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
-                <span class="w-9 h-9 rounded-xl bg-amber-400/20 dark:bg-amber-400/15 text-amber-500 flex items-center justify-center transition-transform duration-200 group-hover:rotate-12">
-                    <i class="fa-solid fa-sun text-lg"></i>
-                </span>
-                <span class="font-bold text-xl tracking-tight text-slate-900 dark:text-white">
-                    Solaris
-                </span>
-            </button>
+<div id="authScreen" class="auth-wrap hidden"></div>
 
-            <!-- Navigasi Kanan: Tombol Beranda (muncul saat di sub-halaman) & Pengubah Tema -->
-            <div class="flex items-center gap-2">
-                <button id="nav-home-btn" type="button" onclick="bukaHalaman('beranda')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                    Beranda
-                </button>
-                <button id="theme-toggle" type="button" aria-label="Ganti Tema" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors">
-                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
-                </button>
-            </div>
+<div id="appShell" class="hidden">
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">&#9728;</div>
+      <div>
+        <div class="brand-title">LMS PLTS</div>
+        <div class="brand-sub">Energi Baru Terbarukan</div>
+      </div>
+    </div>
+    <nav class="nav-links" id="navLinks"></nav>
+    <div class="nav-right">
+      <div class="timer-pill" title="Waktu belajar akun & status sinkronisasi">
+        <span class="dot" id="syncDot"></span>
+        <span id="timerText">00m 00d</span>
+      </div>
+      <div class="user-chip">
+        <div>
+          <div class="user-name" id="navUserName">-</div>
+          <div class="user-role" id="navUserRole">-</div>
         </div>
-    </header>
+        <button class="btn btn-sm" id="btnLogout">Keluar</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="mainView"></main>
+</div>
 
-    <!-- ==================== KONTEN UTAMA (BERPINDAH ANTAR HALAMAN) ==================== -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center">
+<input type="file" id="hiddenFileInput" accept=".json,.csv,application/json,text/csv" class="hidden">
+<div id="modalRoot"></div>
+<div class="toast-wrap" id="toastWrap"></div>
 
-        <!-- ==========================================================================
-             HALAMAN 0: BERANDA UTAMA (JUDUL + 4 KOTAK MENU 2x2)
-             ========================================================================== -->
-        <section id="page-beranda" class="space-y-10 sm:space-y-12">
-            <!-- Judul Utama di Tengah -->
-            <div class="text-center space-y-2.5">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium">
-                    <i class="fa-solid fa-solar-panel text-[11px]"></i>
-                    <span>Media Edukasi Energi Surya</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    Belajar PLTS Digital
-                </h1>
-                <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                    Pilih menu di bawah ini untuk mulai mengakses materi, permainan, kelas, maupun latihan soal.
-                </p>
-            </div>
+<script>
+/* =====================================================================
+ * KONFIGURASI & KURIKULUM (Ubah bagian ini sesuai materi asli kelas Anda)
+ * ===================================================================== */
+const MEETING_TABS = ['Pertemuan 1', 'Pertemuan 2', 'Pertemuan 3', 'Pertemuan 4', 'Pertemuan 5'];
+const LOG_CATEGORIES = ['Pendahuluan', 'Materi', 'Aktivitas', 'Game Edukasi', 'Project', 'Evaluasi', 'Diskusi', 'Uji Sinkronisasi'];
+const LS_STATE = 'lms_plts_v2_state';
+const LS_CFG = 'lms_plts_v2_cfg';
+const SS_GURU_KEY = 'lms_plts_v2_guru_key';
 
-            <!-- Grid 2x2 Menu Utama -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto">
-                
-                <!-- 1. Kotak Kiri Atas: Sumber Belajar -->
-                <button type="button" onclick="bukaHalaman('sumber-belajar')" class="group text-left p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between min-h-[150px] focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div class="flex items-start justify-between">
-                        <span class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-book-open"></i>
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-slate-300 dark:text-slate-600 group-hover:text-amber-500 group-hover:translate-x-1 transition-all"></i>
-                    </div>
-                    <div class="mt-5">
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Sumber Belajar
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Modul, referensi, dan materi PLTS
-                        </p>
-                    </div>
-                </button>
+const CURRICULUM = {
+  'Pertemuan 1': {
+    judul: 'Konsep Dasar Energi Surya & Sistem PLTS',
+    ringkas: 'Pengenalan potensi energi surya, efek fotovoltaik, serta tipe sistem PLTS on-grid, off-grid, dan hybrid.',
+    pendahuluan: 'Capaian Pembelajaran: Peserta didik mampu menjelaskan prinsip kerja efek fotovoltaik dan membedakan jenis-jenis sistem PLTS berdasarkan kebutuhan beban listrik.',
+    materi: [
+      'Efek fotovoltaik mengubah foton cahaya matahari langsung menjadi listrik arus searah (DC) pada semikonduktor silikon.',
+      'PLTS On-Grid terhubung ke jaringan PLN sehingga tidak wajib memakai baterai; PLTS Off-Grid berdiri sendiri dengan baterai; Hybrid menggabungkan keduanya.',
+      'Parameter utama panel surya: Daya puncak (Wp), tegangan sirkuit terbuka (Voc), arus hubung singkat (Isc), serta Vmp dan Imp.'
+    ],
+    aktivitas: 'Amati atap bangunan atau rumah di sekitar Anda. Catat arah hadap atap, potensi bayangan pohon/bangunan, dan jenis beban listrik utama yang ingin disuplai PLTS.',
+    project: 'Buat ringkasan perbandingan sistem PLTS Off-Grid vs On-Grid (1 halaman PDF atau slide di Google Drive) lalu tempel tautannya di sini.',
+    evaluasi: [
+      { q: 'Jenis arus listrik yang dihasilkan langsung oleh panel surya adalah...', opts: ['Arus bolak-balik (AC)', 'Arus searah (DC)', 'Arus tiga fasa', 'Arus induksi'], ans: 1 },
+      { q: 'Sistem PLTS yang tetap dapat menyuplai beban saat jaringan listrik padam tanpa sambungan PLN disebut...', opts: ['On-Grid', 'Off-Grid', 'Grid-Tie', 'Net Metering'], ans: 1 },
+      { q: 'Satuan daya puncak keluaran panel surya pada kondisi uji standar (STC) adalah...', opts: ['Wh', 'Ah', 'Wp', 'VA'], ans: 2 }
+    ]
+  },
+  'Pertemuan 2': {
+    judul: 'Komponen Utama Sistem PLTS',
+    ringkas: 'Fungsi dan pemilihan Panel Surya, Solar Charge Controller (MPPT/PWM), Baterai, dan Inverter.',
+    pendahuluan: 'Capaian Pembelajaran: Peserta didik mampu mengidentifikasi fungsi komponen utama PLTS dan merencanakan koneksi seri/paralel dasar.',
+    materi: [
+      'Panel Surya (PV): disusun seri untuk menaikkan tegangan (V) atau paralel untuk menaikkan arus (A).',
+      'Solar Charge Controller (SCC): mengatur pengisian baterai; tipe MPPT memiliki efisiensi lebih tinggi dibanding PWM pada kondisi tegangan panel tinggi.',
+      'Inverter: mengubah listrik DC dari baterai/panel menjadi AC (220 V / 50 Hz). Gelombang sinus murni (Pure Sine Wave) aman untuk beban induktif.'
+    ],
+    aktivitas: 'Bandingkan spesifikasi 2 merek SCC (PWM dan MPPT) serta tulis alasan kapan MPPT lebih layak dipilih.',
+    project: 'Susun diagram blok instalasi PLTS sederhana beserta keterangan fungsi tiap komponen, unggah ke Google Drive, lalu kumpulkan tautannya.',
+    evaluasi: [
+      { q: 'Perangkat yang bertugas mengubah listrik DC menjadi listrik AC 220V adalah...', opts: ['SCC', 'MCB DC', 'Inverter', 'Surge Arrester'], ans: 2 },
+      { q: 'Tujuan menyusun dua panel surya identik secara seri adalah...', opts: ['Menaikkan tegangan total', 'Menaikkan kapasitas baterai', 'Mengubah DC ke AC', 'Menurunkan efisiensi MPPT'], ans: 0 },
+      { q: 'Tipe inverter yang paling aman untuk pompa air dan kulkas adalah...', opts: ['Square Wave', 'Modified Sine Wave', 'Pure Sine Wave', 'Half Wave'], ans: 2 }
+    ]
+  },
+  'Pertemuan 3': {
+    judul: 'Analisis Beban Harian & Iradiasi',
+    ringkas: 'Menghitung total energi harian (Wh/hari) dan membaca Peak Sun Hours (PSH) daerah.',
+    pendahuluan: 'Capaian Pembelajaran: Peserta didik mampu menghitung kebutuhan energi harian rumah tangga dalam satuan Wh/hari berdasarkan daya dan durasi pemakaian.',
+    materi: [
+      'Rumus energi beban: Energi (Wh/hari) = Jumlah Alat x Daya (Watt) x Lama Pakai (Jam/hari).',
+      'Peak Sun Hours (PSH) adalah jumlah jam ekuivalen radiasi matahari penuh 1000 W/m2 dalam satu hari (di Indonesia umumnya berkisar 4 - 5 jam).',
+      'Tambahkan margin rugi sistem (losses inverter, kabel, suhu, debu) agar sistem tidak kekurangan daya.'
+    ],
+    aktivitas: 'Catat minimal 5 peralatan listrik di rumah beserta watt dan jam pemakaian per hari, lalu hitung total Wh/hari.',
+    project: 'Unggah tabel audit beban rumah tangga (Spreadsheet/PDF) ke Google Drive dan tempelkan tautan pengumpulan.',
+    evaluasi: [
+      { q: '4 lampu LED masing-masing 10 W menyala 6 jam per hari membutuhkan energi total...', opts: ['60 Wh', '120 Wh', '240 Wh', '400 Wh'], ans: 2 },
+      { q: 'Istilah jumlah jam ekuivalen radiasi penuh 1000 W/m2 per hari disebut...', opts: ['DoD', 'PSH', 'MPPT', 'STC'], ans: 1 }
+    ]
+  },
+  'Pertemuan 4': {
+    judul: 'Wiring, Proteksi & Simulasi PLTS',
+    ringkas: 'Pemilihan ukuran kabel, MCB DC/AC, fuse, grounding, dan prosedur keselamatan kerja.',
+    pendahuluan: 'Capaian Pembelajaran: Peserta didik mampu menentukan perangkat proteksi dasar serta jalur pengkabelan aman pada instalasi PLTS.',
+    materi: [
+      'Rugi tegangan kabel DC diusahakan sekecil mungkin (umumnya <= 2-3%) menggunakan penampang kabel yang sesuai arus kerja.',
+      'Gunakan MCB DC berperingkat arus searah (bukan MCB AC) pada sisi array PV dan baterai, serta pasang SPD/arrester dan grounding.',
+      'Konektor MC4 harus terpasang rapat dengan polaritas benar untuk mencegah percikan busur api (arc fault).'
+    ],
+    aktivitas: 'Tuliskan urutan langkah K3 (keselamatan kerja) sebelum dan sesudah menyambungkan panel surya ke SCC dan baterai.',
+    project: 'Buat sketsa wiring + daftar proteksi (fuse, MCB DC, MCB AC, SPD, grounding) lalu tempelkan tautan file Drive.',
+    evaluasi: [
+      { q: 'Mengapa MCB khusus DC wajib dipakai di jalur panel surya dan baterai?', opts: ['Lebih murah dari MCB AC', 'Mampu memadamkan busur api arus searah', 'Memperbesar tegangan panel', 'Menurunkan rugi baterai'], ans: 1 },
+      { q: 'Konektor standar tahan cuaca untuk menghubungkan kabel panel surya adalah...', opts: ['RJ45', 'MC4', 'USB-C', 'BNC'], ans: 1 }
+    ]
+  },
+  'Pertemuan 5': {
+    judul: 'Prosedur Perhitungan Kebutuhan PLTS Rumahan',
+    ringkas: 'Perhitungan lengkap kebutuhan panel (Wp), kapasitas baterai (Ah), rating SCC, dan inverter.',
+    pendahuluan: 'Capaian Pembelajaran: Peserta didik mampu menghitung ukuran panel surya, kapasitas baterai (memperhitungkan DoD), dan inverter untuk kebutuhan PLTS rumahan.',
+    materi: [
+      'Kebutuhan Panel (Wp) = (Energi Harian / Efisiensi Sistem) / PSH.',
+      'Kapasitas Baterai (Ah) = (Energi Harian x Hari Otonomi) / (Tegangan Sistem x DoD). Misal DoD LiFePO4 80% (0,8), Lead-Acid 50% (0,5).',
+      'Kapasitas Inverter dipilih minimal 25-30% di atas total beban puncak serentak (Watt) dengan rating lonjakan memadai.'
+    ],
+    aktivitas: 'Gunakan tab Game Edukasi pada pertemuan ini untuk menyimulasikan PLTS rumah Anda, lalu tuliskan hasil perhitungan akhirnya pada kotak jawaban.',
+    project: 'Susun laporan akhir perencanaan PLTS rumahan lengkap (audit beban, Wp panel, Ah baterai, SCC, inverter, estimasi RAB) di Google Drive.',
+    evaluasi: [
+      { q: 'Jika kebutuhan energi 2.400 Wh/hari dengan tegangan sistem 24 V dan DoD baterai 50% (1 hari otonomi), kapasitas baterai minimal adalah...', opts: ['50 Ah', '100 Ah', '200 Ah', '400 Ah'], ans: 2 },
+      { q: 'Untuk beban harian 2.000 Wh dengan efisiensi sistem 0,8 dan PSH 5 jam, kebutuhan daya panel surya minimal adalah...', opts: ['400 Wp', '500 Wp', '625 Wp', '800 Wp'], ans: 1 }
+    ]
+  }
+};
 
-                <!-- 2. Kotak Kanan Atas: Game Interaktif -->
-                <button type="button" onclick="bukaHalaman('game-interaktif')" class="group text-left p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between min-h-[150px] focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div class="flex items-start justify-between">
-                        <span class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-gamepad"></i>
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-slate-300 dark:text-slate-600 group-hover:text-sky-500 group-hover:translate-x-1 transition-all"></i>
-                    </div>
-                    <div class="mt-5">
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                            Game Interaktif
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Simulasi dan permainan edukatif
-                        </p>
-                    </div>
-                </button>
+/* =====================================================================
+ * STATE & UTILITAS
+ * ===================================================================== */
+let state = loadJSON(LS_STATE, { currentNim: '', accounts: [], logs: [], forumPosts: [], materials: [], drafts: {} });
+let cfg = loadJSON(LS_CFG, { webhookUrl: '', spreadsheetName: '', lastSyncAt: '', autoSync: true });
+let ui = {
+  view: 'beranda',
+  authTab: 'login',
+  selectedMeeting: null,
+  meetingTab: 'pendahuluan',
+  logCat: 'Semua',
+  logTab: 'Semua Pertemuan',
+  logStatus: 'Semua Status',
+  logSearch: '',
+  forumFilter: 'Semua',
+  analyticsSearch: '',
+  syncBusy: false,
+  lastConnState: 'idle', // idle | ok | err
+  pendingImport: null,
+  autoConnectedMsg: ''
+};
+let syncTimerHandle = null;
+let studyTickCount = 0;
 
-                <!-- 3. Kotak Kiri Bawah: Kelas Digital -->
-                <button type="button" onclick="bukaHalaman('kelas-digital')" class="group text-left p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between min-h-[150px] focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div class="flex items-start justify-between">
-                        <span class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-chalkboard-user"></i>
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
-                    </div>
-                    <div class="mt-5">
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            Kelas Digital
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Ruang belajar dan sesi bimbingan
-                        </p>
-                    </div>
-                </button>
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? Object.assign({}, fallback, JSON.parse(raw)) : JSON.parse(JSON.stringify(fallback));
+  } catch (_) { return JSON.parse(JSON.stringify(fallback)); }
+}
+function saveState() { try { localStorage.setItem(LS_STATE, JSON.stringify(state)); } catch (e) { toast('Penyimpanan lokal hampir penuh. Lakukan Backup JSON!', 'warn'); } }
+function saveCfg() { try { localStorage.setItem(LS_CFG, JSON.stringify(cfg)); } catch (_) {} }
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+function nowStr() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+    pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+function fmtDur(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h > 0 ? h + 'j ' + p(m) + 'm ' + p(s) + 'd' : p(m) + 'm ' + p(s) + 'd';
+}
+function genId(prefix) { return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
+function detId(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'imp-' + (h >>> 0).toString(16);
+}
+async function hashPassword(nim, pass) {
+  const input = 'LMS_PLTS_V2::' + String(nim || '').trim().toLowerCase() + '::' + String(pass || '');
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'fb_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+function currentUser() {
+  if (!state.currentNim) return null;
+  return state.accounts.find(a => a.nim.toLowerCase() === state.currentNim.toLowerCase()) || null;
+}
+function isGuru() { const u = currentUser(); return !!(u && u.role === 'guru'); }
+function getGuruKey() { return sessionStorage.getItem(SS_GURU_KEY) || localStorage.getItem(SS_GURU_KEY) || ''; }
+function setGuruKey(k, remember) {
+  k = String(k || '').trim();
+  if (k) {
+    sessionStorage.setItem(SS_GURU_KEY, k);
+    if (remember) localStorage.setItem(SS_GURU_KEY, k);
+    else localStorage.removeItem(SS_GURU_KEY);
+  } else {
+    sessionStorage.removeItem(SS_GURU_KEY);
+    localStorage.removeItem(SS_GURU_KEY);
+  }
+}
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'warn' ? ' warn' : type === 'err' ? ' err' : '');
+  el.textContent = msg;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function normalizeTabName(s) {
+  const v = String(s || '').toLowerCase();
+  for (let i = 1; i <= 5; i++) {
+    if (v === String(i) || v === 'p' + i || v.includes('pertemuan ' + i)) return 'Pertemuan ' + i;
+  }
+  return 'Pertemuan 1';
+}
 
-                <!-- 4. Kotak Kanan Bawah: Bank Soal -->
-                <button type="button" onclick="bukaHalaman('bank-soal')" class="group text-left p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between min-h-[150px] focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div class="flex items-start justify-between">
-                        <span class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-file-lines"></i>
-                        </span>
-                        <i class="fa-solid fa-arrow-right text-slate-300 dark:text-slate-600 group-hover:text-violet-500 group-hover:translate-x-1 transition-all"></i>
-                    </div>
-                    <div class="mt-5">
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                            Bank Soal
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Latihan soal dan evaluasi pemahaman
-                        </p>
-                    </div>
-                </button>
+/* =====================================================================
+ * URL PARAMETER AUTO-CONNECT (?webhook=...)
+ * ===================================================================== */
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const w = params.get('webhook') || params.get('url') || params.get('api');
+  if (w && /^https:\/\/script\.google\.com\/macros\/s\//i.test(w.trim())) {
+    if (cfg.webhookUrl !== w.trim()) {
+      cfg.webhookUrl = w.trim();
+      saveCfg();
+    }
+    ui.autoConnectedMsg = 'URL Google Sheets kelas otomatis terpasang dari tautan guru.';
+  }
+}
 
-            </div>
-        </section>
+/* =====================================================================
+ * API & MESIN SINKRONISASI DUA ARAH
+ * ===================================================================== */
+async function apiGet(params) {
+  if (!cfg.webhookUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+  const u = new URL(cfg.webhookUrl);
+  Object.keys(params || {}).forEach(k => u.searchParams.set(k, params[k]));
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(u.toString(), { method: 'GET', redirect: 'follow', signal: ctl.signal });
+    const txt = await res.text();
+    if (/^\s*<!doctype|^\s*<html/i.test(txt)) {
+      throw new Error('Google mengembalikan halaman HTML/login. Pastikan deploy Aplikasi Web disetel: "Yang memiliki akses: Siapa saja (Anyone)".');
+    }
+    return JSON.parse(txt);
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Koneksi timeout (25 detik). Cek jaringan internet Anda.');
+    throw err;
+  } finally { clearTimeout(t); }
+}
 
-        <!-- ==========================================================================
-             HALAMAN 1: SUMBER BELAJAR (MODUL & VIDEO TERBUKA LANGSUNG DI WEB)
-             ========================================================================== -->
-        <section id="page-sumber-belajar" class="hidden space-y-6">
-            <!-- Tombol Kembali -->
-            <div>
-                <button type="button" onclick="bukaHalaman('beranda')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    <span>Kembali ke Beranda</span>
-                </button>
-            </div>
+async function apiPost(payload) {
+  if (!cfg.webhookUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 30000);
+  try {
+    // text/plain;charset=utf-8 mencegah CORS preflight OPTIONS yang tidak didukung Apps Script
+    const res = await fetch(cfg.webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: ctl.signal
+    });
+    const txt = await res.text();
+    if (/^\s*<!doctype|^\s*<html/i.test(txt)) {
+      throw new Error('Google mengembalikan halaman HTML/login. Pastikan URL berakhiran /exec dan akses disetel ke "Siapa saja (Anyone)".');
+    }
+    return JSON.parse(txt);
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Koneksi timeout (30 detik). Coba lagi.');
+    throw err;
+  } finally { clearTimeout(t); }
+}
 
-            <!-- Header Halaman -->
-            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <span class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-book-open"></i>
-                </span>
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Sumber Belajar</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Daftar materi dan referensi Belajar PLTS Digital</p>
-                </div>
-            </div>
+function addLog({ tabSheet, kategori, item, detail, statusSkor, skorAngka = '', data = {} }) {
+  const u = currentUser();
+  if (!u) return null;
+  const now = nowStr();
+  const log = {
+    syncId: genId('log'),
+    waktu: now,
+    nama: u.nama,
+    nim: u.nim,
+    kelas: u.kelas || '',
+    peran: u.role,
+    tabSheet: normalizeTabName(tabSheet),
+    kategori,
+    item,
+    detail: detail || '',
+    statusSkor: statusSkor || 'Selesai',
+    skorAngka: skorAngka === '' ? '' : Number(skorAngka),
+    data,
+    syncStatus: cfg.webhookUrl ? 'pending' : 'pending',
+    lastError: '',
+    updatedAt: now
+  };
+  state.logs.unshift(log);
+  saveState();
+  updateSyncDot();
+  if (cfg.webhookUrl && cfg.autoSync) scheduleSync();
+  return log;
+}
 
-            <!-- WADAH MATERI SUMBER BELAJAR -->
-            <div id="wadah-sumber-belajar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                
-                <!-- Kartu Item 1: Modul (Membuka Modal PDF langsung di website) -->
-                <button type="button" onclick="bukaMateri('Modul', 'Pengenalan PLTS', 'https://drive.google.com/file/d/1cwl87pzumUFqMyHZNPOuBVbPa7U9GCYZ/view?usp=sharing')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-file-pdf text-[11px]"></i>
-                            <span>Modul</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Definisi & Pengertian PLTS
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Disini kalian akan Memahami definisi, kategori sistem energi, dan perbedaan mendasar antara energi konvensional vs energi surya.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Baca Modul</span>
-                        <i class="fa-solid fa-book-open-reader"></i>
-                    </div>
-                </button>
+function scheduleSync() {
+  clearTimeout(syncTimerHandle);
+  syncTimerHandle = setTimeout(() => { syncBatch({ forceAll: false, silent: true }); }, 2200);
+}
 
-                 <button type="button" onclick="bukaMateri('Modul', 'JUDUL MODUL BARU', 'https://drive.google.com/file/d/1Jabz-nahBItme-863lWr4RDqoGlxcN8M/view?usp=sharing')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-file-pdf text-[11px]"></i>
-                            <span>Modul</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Komponen Utama Sistem PLTS (Panel Surya,SCC,Inverter, Baterai)
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            pelajari nama, bentuk fisik, dan simbol diagram blok dari masing-masing perangkat keras.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Baca Modul</span>
-                        <i class="fa-solid fa-book-open-reader"></i>
-                    </div>
-                </button>
+function updateSyncDot() {
+  const dot = $('syncDot');
+  if (!dot) return;
+  const myLogs = visibleLogsForRole();
+  const hasErr = myLogs.some(l => l.syncStatus === 'failed') || ui.lastConnState === 'err';
+  const hasPending = myLogs.some(l => l.syncStatus !== 'synced');
+  dot.className = 'dot ' + (hasErr ? 'err' : (hasPending || !cfg.webhookUrl ? 'pending' : 'ok'));
+}
 
-                <!-- Kartu Item 2: Video (Memutar Video langsung di website) -->
-                <button type="button" onclick="bukaMateri('Video', 'Komponen Utama Sistem PLTS (Panel Surya, SCC, Inverter, Baterai)', 'https://drive.google.com/file/d/1zFxj_8XXZsjwnr8SxPKKUawhHr6tSrIs/preview')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-circle-play text-[11px]"></i>
-                            <span>Video</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Komponen Utama Sistem PLTS (Panel Surya, SCC, Inverter, Baterai)
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Di vidio ini Kalian akan belajar mengetahui apa saja komponen utama sistem plts mulai dari pengertian,bentuk serta simbol kelistrikan.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Putar Video</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
+function visibleLogsForRole() {
+  const u = currentUser();
+  if (!u) return [];
+  if (u.role === 'guru') return state.logs;
+  return state.logs.filter(l => String(l.nim).toLowerCase() === u.nim.toLowerCase());
+}
 
-                  <button type="button" onclick="bukaMateri('Video', 'JUDUL VIDEO BARU', 'https://youtu.be/fmKlzxLp7Vc?si=KdKeYY4AJ03K5NcY')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-circle-play text-[11px]"></i>
-                            <span>Video</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Prinsip Kerja & Efek Fotovoltaik
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Mempelajari bagaimana cahaya matahari diubah menjadi energi elektrik secara atomik.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Putar Video</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
+async function syncBatch({ forceAll = false, silent = false, includeAllAccounts = false } = {}) {
+  const u = currentUser();
+  if (!cfg.webhookUrl) {
+    if (!silent) toast('Isi & simpan URL Web App Apps Script dulu di Dashboard.', 'warn');
+    return false;
+  }
+  if (!u) return false;
+  if (ui.syncBusy) return false;
+  ui.syncBusy = true;
 
-                <button type="button" onclick="bukaMateri('Modul', 'JUDUL MODUL BARU', 'https://drive.google.com/file/d/1dvfVmbl76x8lHqLSvWLEuT_l06pMMNHy/view?usp=sharing')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-file-pdf text-[11px]"></i>
-                            <span>Modul</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Faktor Pengaruh Kinerja PLTS 
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Mempelajari aturan sebab-akibat perubahan output daya akibat faktor lingkungan (suhu modul & radiasi matahari).
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Baca Modul</span>
-                        <i class="fa-solid fa-book-open-reader"></i>
-                    </div>
-                </button>
+  const logsToSend = visibleLogsForRole().filter(l => forceAll || l.syncStatus !== 'synced');
+  const forumToSend = state.forumPosts.filter(p => forceAll || p.syncStatus !== 'synced');
+  const matToSend = isGuru() ? state.materials.filter(m => forceAll || m.syncStatus !== 'synced') : [];
 
-                <button type="button" onclick="bukaMateri('Modul', 'JUDUL MODUL BARU', 'https://drive.google.com/file/d/1HA9cf4sv8zZ2tPPbKSmBSvScJtkjg7B_/view?usp=sharing')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-file-pdf text-[11px]"></i>
-                            <span>Modul</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            Langkah Perhitungan Kebutuhan PLTS Rumahan
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Mengikuti tahapan sistematis dalam menghitung kapasitas daya beban rumah dan ukuran modul surya.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Baca Modul</span>
-                        <i class="fa-solid fa-book-open-reader"></i>
-                    </div>
-                </button>
-                <!-- =====================================================================
-                     1. TEMPLATE TAMBAH SUMBER BELAJAR
-                     Cara pakai: Salin salah satu blok <button> di bawah, tempel di atas
-                     komentar ini, lalu ganti JUDUL, DESKRIPSI, dan LINK-nya.
-                     =====================================================================
-                
-                [OPSI A] KARTU MODUL (PDF / Dokumen Google Drive):
-                <button type="button" onclick="bukaMateri('Modul', 'JUDUL MODUL BARU', 'TEMPEL_LINK_GOOGLE_DRIVE_DI_SINI')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-file-pdf text-[11px]"></i>
-                            <span>Modul</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            JUDUL MODUL BARU
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis deskripsi singkat isi modul di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Baca Modul</span>
-                        <i class="fa-solid fa-book-open-reader"></i>
-                    </div>
-                </button>
+  try {
+    const res = await apiPost({
+      action: 'sync_batch',
+      teacherKey: isGuru() ? getGuruKey() : '',
+      account: u,
+      accounts: (isGuru() && includeAllAccounts) ? state.accounts : undefined,
+      logs: logsToSend,
+      forumPosts: forumToSend,
+      materials: matToSend
+    });
+    if (!res.ok) throw new Error(res.error || 'Sinkronisasi gagal.');
 
-                [OPSI B] KARTU VIDEO (Google Drive / YouTube):
-                <button type="button" onclick="bukaMateri('Video', 'JUDUL VIDEO BARU', 'TEMPEL_LINK_DRIVE_ATAU_YOUTUBE_DI_SINI')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 mb-3">
-                            <i class="fa-solid fa-circle-play text-[11px]"></i>
-                            <span>Video</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            JUDUL VIDEO BARU
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis deskripsi singkat isi video di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Putar Video</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
-                ===================================================================== -->
-            </div>
-        </section>
+    const logIdSet = new Set(res.syncedLogIds || []);
+    const forumIdSet = new Set(res.syncedForumIds || []);
+    const matIdSet = new Set(res.syncedMaterialIds || []);
+    state.logs.forEach(l => { if (logIdSet.has(l.syncId)) { l.syncStatus = 'synced'; l.lastError = ''; } });
+    state.forumPosts.forEach(p => { if (forumIdSet.has(p.postId)) p.syncStatus = 'synced'; });
+    state.materials.forEach(m => { if (matIdSet.has(m.materiId)) m.syncStatus = 'synced'; });
+    cfg.spreadsheetName = res.spreadsheetName || cfg.spreadsheetName;
+    cfg.lastSyncAt = res.serverTime || nowStr();
+    ui.lastConnState = 'ok';
+    saveState(); saveCfg();
+    const st = res.stats || {};
+    if (!silent) {
+      toast('Upload sukses: ' + ((st.logsAdded || 0) + (st.logsUpdated || 0)) + ' log, ' +
+        ((st.forumAdded || 0) + (st.forumUpdated || 0)) + ' forum, ' +
+        ((st.accountsAdded || 0) + (st.accountsUpdated || 0)) + ' akun.');
+    }
+    return true;
+  } catch (err) {
+    ui.lastConnState = 'err';
+    logsToSend.forEach(l => { l.syncStatus = 'failed'; l.lastError = err.message; });
+    saveState();
+    if (!silent) toast('Gagal upload ke Sheets: ' + err.message, 'err');
+    return false;
+  } finally {
+    ui.syncBusy = false;
+    updateSyncDot();
+    if (ui.view === 'dashboard') renderDashboard();
+  }
+}
 
-        <!-- ==========================================================================
-             HALAMAN 2: GAME INTERAKTIF
-             ========================================================================== -->
-        <section id="page-game-interaktif" class="hidden space-y-6">
-            <!-- Tombol Kembali -->
-            <div>
-                <button type="button" onclick="bukaHalaman('beranda')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    <span>Kembali ke Beranda</span>
-                </button>
-            </div>
+async function syncSingleLog(syncId) {
+  const l = state.logs.find(x => x.syncId === syncId);
+  if (!l) return;
+  if (!cfg.webhookUrl) { toast('URL Web App belum diatur.', 'warn'); return; }
+  try {
+    const res = await apiPost({ action: 'sync_log', log: l });
+    if (!res.ok) throw new Error(res.error || 'Gagal kirim baris.');
+    l.syncStatus = 'synced';
+    l.lastError = '';
+    cfg.lastSyncAt = res.serverTime || nowStr();
+    saveState(); saveCfg();
+    toast('Baris "' + l.item + '" berhasil terkirim.');
+  } catch (err) {
+    l.syncStatus = 'failed';
+    l.lastError = err.message;
+    saveState();
+    toast('Gagal kirim baris: ' + err.message, 'err');
+  }
+  updateSyncDot();
+  renderDashboard();
+}
 
-            <!-- Header Halaman -->
-            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <span class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-gamepad"></i>
-                </span>
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Game Interaktif</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Permainan dan simulasi interaktif PLTS</p>
-                </div>
-            </div>
+function mergeById(localArr, serverArr, idKey, markSynced) {
+  const map = new Map();
+  localArr.forEach(item => map.set(String(item[idKey]), item));
+  serverArr.forEach(srv => {
+    const id = String(srv[idKey]);
+    const loc = map.get(id);
+    if (!loc) {
+      const copy = Object.assign({}, srv);
+      if (markSynced) copy.syncStatus = 'synced';
+      map.set(id, copy);
+    } else if (loc.syncStatus === 'synced' || String(srv.updatedAt || '') >= String(loc.updatedAt || '')) {
+      // Pertahankan field sensitif lokal (passwordHash) bila server tidak mengirimnya
+      const merged = Object.assign({}, loc, srv);
+      if (markSynced) merged.syncStatus = 'synced';
+      merged.lastError = '';
+      map.set(id, merged);
+    }
+  });
+  return Array.from(map.values());
+}
 
-            <!-- WADAH GAME INTERAKTIF -->
-            <div id="wadah-game-interaktif" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                <!-- Kartu Item 1: Game Interaktif (Dibuka langsung di dalam website) -->
-                <button type="button" onclick="bukaMateri('Game Interaktif', 'Solar Architect', 'https://satriantara.github.io/game-plts-smk/')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-sky-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 mb-3">
-                            <i class="fa-solid fa-gamepad text-[11px]"></i>
-                            <span>Game Interaktif</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                            Solar Architect
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Game ini akan mengetest pemahanmu tentang konsep dasar PLTS.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-sky-600 dark:text-sky-400">
-                        <span>Mainkan Game</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
-                                <button type="button" onclick="bukaMateri('Game Interaktif', 'PLTS MASTER', 'https://satriantara.github.io/game-komponen-plts/')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-sky-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 mb-3">
-                            <i class="fa-solid fa-gamepad text-[11px]"></i>
-                            <span>Game Interaktif</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                            PLTS MASTER
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Game ini akan mengetest pengetahuanmu seputar komponen utama PLTS mulai dari nama,bentuk fisik, dan simbol blok
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-sky-600 dark:text-sky-400">
-                        <span>Mainkan Game</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
+async function pullAll({ silent = false } = {}) {
+  const u = currentUser();
+  if (!u || !cfg.webhookUrl) {
+    if (!silent) toast('URL Web App belum diatur.', 'warn');
+    return false;
+  }
+  try {
+    const params = { action: 'pull_all', role: u.role, nim: u.nim };
+    if (u.role === 'guru') params.teacherKey = getGuruKey();
+    const res = await apiGet(params);
+    if (!res.ok) throw new Error(res.error || 'Gagal menarik data.');
 
-                <!-- =====================================================================
-                     2. TEMPLATE TAMBAH GAME INTERAKTIF
-                     Cara pakai: Salin blok <button> di bawah, tempel di atas komentar ini,
-                     lalu ganti JUDUL GAME, DESKRIPSI, dan LINK GAME-nya.
-                     =====================================================================
-                <button type="button" onclick="bukaMateri('Game Interaktif', 'JUDUL GAME BARU', 'TEMPEL_LINK_GAME_DI_SINI')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-sky-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 mb-3">
-                            <i class="fa-solid fa-gamepad text-[11px]"></i>
-                            <span>Game Interaktif</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                            JUDUL GAME BARU
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis deskripsi singkat permainan atau simulasi di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-sky-600 dark:text-sky-400">
-                        <span>Mainkan Game</span>
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </button>
-                ===================================================================== -->
-            </div>
-        </section>
+    state.logs = mergeById(state.logs, res.logs || [], 'syncId', true)
+      .sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
+    state.forumPosts = mergeById(state.forumPosts, res.forumPosts || [], 'postId', true);
+    state.materials = mergeById(state.materials, res.materials || [], 'materiId', true);
 
-        <!-- ==========================================================================
-             HALAMAN 3: KELAS DIGITAL
-             ========================================================================== -->
-        <section id="page-kelas-digital" class="hidden space-y-6">
-            <!-- Tombol Kembali -->
-            <div>
-                <button type="button" onclick="bukaHalaman('beranda')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    <span>Kembali ke Beranda</span>
-                </button>
-            </div>
+    if (Array.isArray(res.accounts)) {
+      res.accounts.forEach(sa => {
+        const idx = state.accounts.findIndex(x => x.nim.toLowerCase() === String(sa.nim).toLowerCase());
+        if (idx === -1) state.accounts.push(sa);
+        else state.accounts[idx] = Object.assign({}, state.accounts[idx], sa, {
+          totalStudySeconds: Math.max(state.accounts[idx].totalStudySeconds || 0, sa.totalStudySeconds || 0)
+        });
+      });
+    } else if (res.account) {
+      u.totalStudySeconds = Math.max(u.totalStudySeconds || 0, res.account.totalStudySeconds || 0);
+      u.nama = res.account.nama || u.nama;
+      u.kelas = res.account.kelas || u.kelas;
+    }
 
-            <!-- Header Halaman -->
-            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <span class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                </span>
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Kelas Digital</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Ruang kelas daring dan jadwal pembelajaran PLTS</p>
-                </div>
-            </div>
+    cfg.spreadsheetName = res.spreadsheetName || cfg.spreadsheetName;
+    cfg.lastSyncAt = res.serverTime || nowStr();
+    ui.lastConnState = 'ok';
+    saveState(); saveCfg();
+    if (!silent) toast('Berhasil menarik data terbaru dari Google Sheets (' + (res.logs || []).length + ' log).');
+    renderCurrentView();
+    return true;
+  } catch (err) {
+    ui.lastConnState = 'err';
+    if (!silent) toast('Gagal tarik data: ' + err.message, 'err');
+    updateSyncDot();
+    return false;
+  }
+}
 
-            <!-- WADAH KELAS DIGITAL -->
-            <div id="wadah-kelas-digital" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                
-                <!-- Slot Kosong (Hapus kotak di bawah ini jika sudah mulai menambahkan kartu kelas) -->
-                        <button type="button" onclick="bukaMateri('Kelas Digital', 'JUDUL KELAS / SESI', 'https://satriantara.github.io/LMS-PLTS/')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
-                            <i class="fa-solid fa-chalkboard-user text-[11px]"></i>
-                            <span>Kelas Digital</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            LMS PLTS
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Kelas digital PLTS.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        <span>Masuk Kelas</span>
-                        <i class="fa-solid fa-door-open"></i>
-                    </div>
-                </button>
+async function fullTwoWaySync() {
+  const okPush = await syncBatch({ forceAll: false, silent: false });
+  if (okPush) await pullAll({ silent: false });
+}
 
-                <!-- =====================================================================
-                     3. TEMPLATE TAMBAH KELAS DIGITAL
-                     Cara pakai: Hapus kotak "Belum ada kelas digital" di atas, lalu salin
-                     salah satu blok di bawah dan tempel di dalam wadah ini.
-                     =====================================================================
+async function testPing() {
+  const url = ($('inpWebhook') ? $('inpWebhook').value : cfg.webhookUrl).trim();
+  if (!url) { toast('Masukkan URL Web App Apps Script terlebih dahulu.', 'warn'); return; }
+  cfg.webhookUrl = url; saveCfg();
+  const tab = $('selTestTab') ? $('selTestTab').value : 'Pertemuan 1';
+  const u = currentUser();
+  try {
+    const res = await apiPost({
+      action: 'test_ping',
+      tabSheet: tab,
+      syncId: genId('ping'),
+      waktu: nowStr(),
+      nama: u ? u.nama : 'Guru / Penguji',
+      nim: u ? u.nim : '-',
+      kelas: u ? u.kelas : '',
+      peran: u ? u.role : 'guru'
+    });
+    if (!res.ok) throw new Error(res.error || 'Uji koneksi gagal.');
+    if (res.log) {
+      res.log.syncStatus = 'synced';
+      state.logs.unshift(res.log);
+    }
+    cfg.spreadsheetName = res.spreadsheetName || cfg.spreadsheetName;
+    cfg.lastSyncAt = res.serverTime || nowStr();
+    ui.lastConnState = 'ok';
+    saveState(); saveCfg();
+    toast('Terhubung ke "' + (res.spreadsheetName || 'Spreadsheet') + '" (Tab ' + tab + ')!');
+    renderDashboard();
+  } catch (err) {
+    ui.lastConnState = 'err';
+    toast('Tes koneksi gagal: ' + err.message, 'err');
+    updateSyncDot();
+  }
+}
 
-                [OPSI A] BUKA LANGSUNG DI DALAM WEBSITE (Untuk LKPD Interaktif, Padlet, Slide, dll):
-                <button type="button" onclick="bukaMateri('Kelas Digital', 'JUDUL KELAS / SESI', 'TEMPEL_LINK_MATERI_KELAS_DI_SINI')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
-                            <i class="fa-solid fa-chalkboard-user text-[11px]"></i>
-                            <span>Kelas Digital</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            JUDUL KELAS / SESI
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis jadwal pertemuan, topik diskusi, atau keterangan ruang kelas di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        <span>Masuk Kelas</span>
-                        <i class="fa-solid fa-door-open"></i>
-                    </div>
-                </button>
-
-                [OPSI B] BUKA APLIKASI LUAR (Khusus Google Classroom, Google Meet, atau Zoom):
-                <a href="TEMPEL_LINK_GMEET_ZOOM_CLASSROOM_DI_SINI" target="_blank" rel="noopener noreferrer" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-emerald-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
-                            <i class="fa-solid fa-video text-[11px]"></i>
-                            <span>Ruang Daring</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                            JUDUL RUANG KELAS DARING
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis jadwal sesi tatap muka maya atau kode kelas di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        <span>Gabung Sesi</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </div>
-                </a>
-                ===================================================================== -->
-            </div>
-        </section>
-
-        <!-- ==========================================================================
-             HALAMAN 4: BANK SOAL
-             ========================================================================== -->
-        <section id="page-bank-soal" class="hidden space-y-6">
-            <!-- Tombol Kembali -->
-            <div>
-                <button type="button" onclick="bukaHalaman('beranda')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    <span>Kembali ke Beranda</span>
-                </button>
-            </div>
-
-            <!-- Header Halaman -->
-            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <span class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-file-lines"></i>
-                </span>
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Bank Soal</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Kumpulan paket soal dan kuis evaluasi PLTS</p>
-                </div>
-            </div>
-
-            <!-- WADAH BANK SOAL -->
-            <div id="wadah-bank-soal" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                
-                <!-- Slot Kosong (Hapus kotak di bawah ini jika sudah mulai menambahkan paket soal) -->
-                <button type="button" onclick="bukaMateri('Bank Soal', 'JUDUL PAKET SOAL', 'https://satriantara.github.io/CBT-dan-Bank-soal-PLTS/')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-violet-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 mb-3">
-                            <i class="fa-solid fa-file-lines text-[11px]"></i>
-                            <span>Bank Soal</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                            PLTS Atap
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            ujian akhir dan latihan soal.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-violet-600 dark:text-violet-400">
-                        <span>Mulai Kerjakan</span>
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </div>
-                </button>
-
-
-                <!-- =====================================================================
-                     4. TEMPLATE TAMBAH BANK SOAL
-                     Cara pakai: Hapus kotak "Belum ada paket soal" di atas, lalu salin
-                     blok <button> di bawah dan tempel di dalam wadah ini.
-                     Mendukung link Google Forms, Quizizz, Wordwall, maupun PDF Soal.
-                     =====================================================================
-                <button type="button" onclick="bukaMateri('Bank Soal', 'JUDUL PAKET SOAL', 'TEMPEL_LINK_GOOGLE_FORM_QUIZIZZ_PDF_DI_SINI')" class="text-left group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-violet-400/50">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 mb-3">
-                            <i class="fa-solid fa-file-lines text-[11px]"></i>
-                            <span>Bank Soal</span>
-                        </span>
-                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                            JUDUL PAKET SOAL
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                            Tulis jumlah soal, materi yang diujikan, atau batas waktu pengerjaan di sini.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-violet-600 dark:text-violet-400">
-                        <span>Mulai Kerjakan</span>
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </div>
-                </button>
-                ===================================================================== -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- ==================== MODAL VIEWER MATERI & GAME (LANGSUNG DI WEB) ==================== -->
-    <div id="modal-materi" onclick="tutupMateri(event)" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 transition-all">
-        <div id="modal-materi-dialog" class="w-full max-w-6xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col transition-all duration-200">
-            
-            <!-- Header Modal -->
-            <div class="px-4 sm:px-6 py-3 bg-slate-50 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="modal-materi-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                        <i id="modal-materi-icon" class="fa-solid fa-file-pdf"></i>
-                        <span id="modal-materi-kategori">Modul</span>
-                    </span>
-                    <h3 id="modal-materi-judul" class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate">
-                        Judul Materi
-                    </h3>
-                </div>
-
-                <!-- Tombol Aksi Kanan: Layar Penuh, Tab Baru & Tutup -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="modal-materi-fullscreen-btn" type="button" onclick="toggleLayarPenuhModal()" title="Perbesar / Perkecil Tampilan" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 transition-colors">
-                        <i id="modal-materi-fullscreen-icon" class="fa-solid fa-expand text-[11px]"></i>
-                        <span id="modal-materi-fullscreen-text" class="hidden sm:inline">Layar Penuh</span>
-                    </button>
-                    <a id="modal-materi-external" href="#" target="_blank" rel="noopener noreferrer" title="Buka di tab baru jika pemutar terblokir browser" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 transition-colors">
-                        <span>Tab Baru</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-                    </a>
-                    <button type="button" onclick="tutupMateri()" aria-label="Tutup" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Area Pemutar Video / Pembaca Modul / Game -->
-            <div id="modal-materi-body" class="relative w-full h-[78vh] sm:h-[84vh] bg-slate-950 transition-all duration-200">
-                <!-- Indikator Loading saat iframe dimuat -->
-                <div id="modal-materi-loader" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300 pointer-events-none">
-                    <i class="fa-solid fa-sun fa-spin text-2xl text-amber-400"></i>
-                    <p id="modal-materi-loader-text" class="text-xs sm:text-sm font-medium">Memuat materi pembelajaran...</p>
-                </div>
-
-                <!-- Iframe Embed -->
-                <iframe
-                    id="modal-materi-frame"
-                    src=""
-                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                    allowfullscreen
-                    class="relative z-10 w-full h-full border-0">
-                </iframe>
-            </div>
+/* =====================================================================
+ * AUTH (LOGIN / DAFTAR / PULIHKAN DARI SHEETS)
+ * ===================================================================== */
+function renderAuth() {
+  $('appShell').classList.add('hidden');
+  const el = $('authScreen');
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-logo">&#9728;</div>
+        <div>
+          <div style="font-size:19px;font-weight:800;">LMS PLTS</div>
+          <div style="font-size:12.5px;color:var(--muted);">Energi Baru Terbarukan · Sinkronisasi Dua Arah</div>
         </div>
+      </div>
+      ${ui.autoConnectedMsg ? `<div class="banner-green" style="margin-top:14px;margin-bottom:0;">${esc(ui.autoConnectedMsg)}</div>` : ''}
+      <div class="auth-tabs">
+        <button class="auth-tab ${ui.authTab === 'login' ? 'active' : ''}" onclick="ui.authTab='login';renderAuth()">Masuk</button>
+        <button class="auth-tab ${ui.authTab === 'register' ? 'active' : ''}" onclick="ui.authTab='register';renderAuth()">Daftar Akun</button>
+      </div>
+      ${ui.authTab === 'login' ? `
+        <form onsubmit="handleLogin(event)" class="grid" style="gap:11px;">
+          <div class="field"><label>NIM / NIP</label><input class="input" id="logNim" required placeholder="Contoh: 2415061003"></div>
+          <div class="field"><label>Kata Sandi</label><input class="input" type="password" id="logPass" required placeholder="Masukkan kata sandi"></div>
+          <div class="field"><label>Kode Guru (isi hanya jika akun Guru)</label><input class="input" type="password" id="logGuruKey" value="${esc(getGuruKey())}" placeholder="Kosongkan untuk akun Siswa"></div>
+          <button class="btn btn-primary" style="justify-content:center;padding:10px;" type="submit">Masuk &amp; Sinkronkan Akun</button>
+        </form>
+      ` : `
+        <form onsubmit="handleRegister(event)" class="grid" style="gap:11px;">
+          <div class="field"><label>Nama Lengkap</label><input class="input" id="regNama" required placeholder="Nama lengkap Anda"></div>
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="field"><label>NIM / NIP</label><input class="input" id="regNim" required placeholder="2415061003"></div>
+            <div class="field"><label>Kelas</label><input class="input" id="regKelas" placeholder="Contoh: 3B / XI IPA"></div>
+          </div>
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="field"><label>Peran</label>
+              <select id="regRole" onchange="$('regGuruWrap').classList.toggle('hidden',this.value!=='guru')">
+                <option value="siswa">Siswa</option>
+                <option value="guru">Guru</option>
+              </select>
+            </div>
+            <div class="field"><label>Kata Sandi</label><input class="input" type="password" id="regPass" required placeholder="Buat kata sandi"></div>
+          </div>
+          <div class="field hidden" id="regGuruWrap"><label>Kode Guru (sesuai CONFIG.KODE_GURU di Code.js)</label><input class="input" type="password" id="regGuruKey" placeholder="Default: PLTS-GURU-2026"></div>
+          <button class="btn btn-teal" style="justify-content:center;padding:10px;" type="submit">Buat Akun</button>
+        </form>
+      `}
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        <div class="field">
+          <label>URL Web App Google Apps Script (opsional saat offline)</label>
+          <input class="input" id="authWebhook" value="${esc(cfg.webhookUrl)}" onchange="cfg.webhookUrl=this.value.trim();saveCfg();" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <button class="btn btn-sm" type="button" onclick="triggerImportFile()">Upload File Backup Akun (.json / .csv)</button>
+      </div>
+    </div>
+  `;
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const nama = $('regNama').value.trim();
+  const nim = $('regNim').value.trim();
+  const kelas = $('regKelas').value.trim();
+  const role = $('regRole').value;
+  const pass = $('regPass').value;
+  const guruKey = $('regGuruKey') ? $('regGuruKey').value.trim() : '';
+  if ($('authWebhook')) { cfg.webhookUrl = $('authWebhook').value.trim(); saveCfg(); }
+
+  const passHash = await hashPassword(nim, pass);
+  const now = nowStr();
+  const acc = { nim, nama, kelas, role, passwordHash: passHash, totalStudySeconds: 0, createdAt: now, lastLogin: now, updatedAt: now };
+
+  if (cfg.webhookUrl) {
+    try {
+      const res = await apiPost({ action: 'register_account', account: acc, teacherKey: guruKey });
+      if (!res.ok) { toast(res.error || 'Pendaftaran gagal.', 'err'); return; }
+      if (role === 'guru') setGuruKey(guruKey, true);
+      toast('Akun berhasil dibuat dan tersinkron ke Google Sheets!');
+    } catch (err) {
+      toast('Server tidak terjangkau (' + err.message + '). Akun disimpan lokal dulu.', 'warn');
+      if (role === 'guru') setGuruKey(guruKey, true);
+    }
+  } else {
+    if (role === 'guru') setGuruKey(guruKey, true);
+    toast('Akun disimpan lokal. Sambungkan URL Sheets nanti untuk upload.');
+  }
+
+  const idx = state.accounts.findIndex(a => a.nim.toLowerCase() === nim.toLowerCase());
+  if (idx === -1) state.accounts.push(acc);
+  else state.accounts[idx] = Object.assign({}, state.accounts[idx], acc);
+  state.currentNim = nim;
+  saveState();
+  bootApp();
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const nim = $('logNim').value.trim();
+  const pass = $('logPass').value;
+  const guruKey = $('logGuruKey').value.trim();
+  if ($('authWebhook')) { cfg.webhookUrl = $('authWebhook').value.trim(); saveCfg(); }
+  const passHash = await hashPassword(nim, pass);
+
+  // Coba login & pulihkan data dari Google Sheets terlebih dulu jika URL terpasang
+  if (cfg.webhookUrl) {
+    try {
+      const res = await apiPost({ action: 'login', nim, passwordHash: passHash, teacherKey: guruKey });
+      if (res.ok && res.account) {
+        const acc = Object.assign({}, res.account, { passwordHash: passHash });
+        const idx = state.accounts.findIndex(a => a.nim.toLowerCase() === nim.toLowerCase());
+        if (idx === -1) state.accounts.push(acc);
+        else state.accounts[idx] = Object.assign({}, state.accounts[idx], acc, {
+          totalStudySeconds: Math.max(state.accounts[idx].totalStudySeconds || 0, acc.totalStudySeconds || 0)
+        });
+        state.logs = mergeById(state.logs, res.logs || [], 'syncId', true);
+        state.forumPosts = mergeById(state.forumPosts, res.forumPosts || [], 'postId', true);
+        state.materials = mergeById(state.materials, res.materials || [], 'materiId', true);
+        if (Array.isArray(res.accounts)) {
+          res.accounts.forEach(sa => {
+            if (!state.accounts.some(x => x.nim.toLowerCase() === String(sa.nim).toLowerCase())) state.accounts.push(sa);
+          });
+        }
+        if (acc.role === 'guru') setGuruKey(guruKey, true);
+        state.currentNim = acc.nim;
+        cfg.lastSyncAt = res.serverTime || nowStr();
+        saveState(); saveCfg();
+        toast('Berhasil masuk & memulihkan data dari Google Sheets!');
+        bootApp();
+        return;
+      }
+      if (res.code === 'WRONG_PASSWORD' || res.code === 'UNAUTHORIZED') {
+        toast(res.error, 'err');
+        return;
+      }
+      if (res.code === 'NOT_FOUND') {
+        toast('Akun belum ada di Sheets, mengecek penyimpanan lokal...', 'warn');
+      }
+    } catch (err) {
+      toast('Mode offline sementara (' + err.message + '), mengecek akun lokal...', 'warn');
+    }
+  }
+
+  // Fallback login lokal
+  const local = state.accounts.find(a => a.nim.toLowerCase() === nim.toLowerCase());
+  if (!local) { toast('Akun tidak ditemukan. Silakan Daftar Akun atau Upload Backup (.json).', 'err'); return; }
+  if (local.passwordHash && local.passwordHash !== passHash) { toast('Kata sandi salah.', 'err'); return; }
+  if (local.role === 'guru' && guruKey) setGuruKey(guruKey, true);
+  state.currentNim = local.nim;
+  saveState();
+  bootApp();
+}
+
+function logout() {
+  state.currentNim = '';
+  saveState();
+  renderAuth();
+}
+
+/* =====================================================================
+ * APP SHELL & ROUTING
+ * ===================================================================== */
+function bootApp() {
+  const u = currentUser();
+  if (!u) { renderAuth(); return; }
+  $('authScreen').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+  $('navUserName').textContent = u.nama;
+  $('navUserRole').textContent = (u.role === 'guru' ? 'Mode Guru' : 'Siswa' + (u.kelas ? ' · ' + u.kelas : ''));
+  $('timerText').textContent = fmtDur(u.totalStudySeconds || 0);
+  $('btnLogout').onclick = logout;
+  renderNav();
+  updateSyncDot();
+  renderCurrentView();
+}
+
+function renderNav() {
+  const tabs = [
+    { id: 'beranda', label: 'Beranda Materi' },
+    { id: 'forum', label: 'Forum Diskusi' },
+    { id: 'analytics', label: 'Learning Analytics' },
+    { id: 'dashboard', label: isGuru() ? 'Dashboard Guru & Sheets' : 'Sinkronisasi Akun' }
+  ];
+  $('navLinks').innerHTML = tabs.map(t =>
+    `<button class="nav-btn ${ui.view === t.id ? 'active' : ''}" onclick="goView('${t.id}')">${esc(t.label)}</button>`
+  ).join('');
+}
+
+function goView(v) {
+  ui.view = v;
+  if (v !== 'beranda') ui.selectedMeeting = null;
+  renderNav();
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  if (ui.view === 'beranda') ui.selectedMeeting ? renderMeetingDetail() : renderBeranda();
+  else if (ui.view === 'forum') renderForum();
+  else if (ui.view === 'analytics') renderAnalytics();
+  else renderDashboard();
+}
+
+/* =====================================================================
+ * 1. BERANDA MATERI & MODUL PERTEMUAN
+ * ===================================================================== */
+function meetingStats(tab, nim) {
+  const logs = state.logs.filter(l => l.tabSheet === tab && String(l.nim).toLowerCase() === String(nim).toLowerCase());
+  const catsDone = new Set(logs.filter(l => ['Pendahuluan','Materi','Aktivitas','Game Edukasi','Project','Evaluasi'].includes(l.kategori)).map(l => l.kategori));
+  const evalLogs = logs.filter(l => l.kategori === 'Evaluasi' && l.skorAngka !== '');
+  const bestScore = evalLogs.length ? Math.max(...evalLogs.map(l => Number(l.skorAngka) || 0)) : null;
+  return { done: catsDone.size, total: 6, pct: Math.round((catsDone.size / 6) * 100), bestScore };
+}
+
+function renderBeranda() {
+  const u = currentUser();
+  const pendingCount = visibleLogsForRole().filter(l => l.syncStatus !== 'synced').length;
+  $('mainView').innerHTML = `
+    <div class="card card-amber-top">
+      <div class="card-header">
+        <div>
+          <h1 class="h-title">Beranda Materi PLTS <span class="badge b-green">5 Pertemuan</span></h1>
+          <p class="h-sub">Setiap aktivitas membaca, LKPD, kalkulator PLTS, pengumpulan proyek, dan kuis evaluasi otomatis tercatat &amp; tersinkron ke Google Sheets.</p>
+        </div>
+        <div class="btn-row">
+          ${pendingCount > 0 ? `<button class="btn btn-amber btn-sm" onclick="syncBatch({forceAll:false})">Upload ${pendingCount} Data Pending</button>` : `<span class="badge b-green">Semua Tersinkron</span>`}
+          <button class="btn btn-sm" onclick="pullAll()">Segarkan dari Sheets</button>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        ${MEETING_TABS.map(tab => {
+          const c = CURRICULUM[tab];
+          const st = meetingStats(tab, u.nim);
+          const customCount = state.materials.filter(m => m.tabSheet === tab && m.status !== 'deleted').length;
+          return `
+            <div class="meeting-card" onclick="openMeeting('${tab}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="badge b-blue">${esc(tab)}</span>
+                ${st.bestScore !== null ? `<span class="badge ${st.bestScore >= 70 ? 'b-green' : 'b-amber'}">Skor: ${st.bestScore}</span>` : `<span class="badge b-gray">Belum Evaluasi</span>`}
+              </div>
+              <div style="font-weight:800;font-size:15px;">${esc(c.judul)}</div>
+              <div style="font-size:12.5px;color:var(--muted);flex:1;">${esc(c.ringkas)}</div>
+              ${customCount ? `<div style="font-size:11.5px;color:var(--blue);font-weight:700;">+ ${customCount} materi tambahan guru</div>` : ''}
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px;">
+                  <span>Progres (${st.done}/${st.total})</span><span>${st.pct}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${st.pct}%"></div></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openMeeting(tab) {
+  ui.selectedMeeting = tab;
+  ui.meetingTab = 'pendahuluan';
+  renderMeetingDetail();
+}
+
+function renderMeetingDetail() {
+  const tab = ui.selectedMeeting;
+  const c = CURRICULUM[tab];
+  const u = currentUser();
+  const subTabs = [
+    ['pendahuluan', 'Pendahuluan'], ['materi', 'Materi'], ['aktivitas', 'Aktivitas'],
+    ['game', 'Game Edukasi'], ['project', 'Project'], ['evaluasi', 'Evaluasi']
+  ];
+  const draftKey = u.nim + '::' + tab;
+  const draft = state.drafts[draftKey] || {};
+  const customMats = state.materials.filter(m => m.tabSheet === tab && m.status !== 'deleted');
+
+  let bodyHtml = '';
+  if (ui.meetingTab === 'pendahuluan') {
+    bodyHtml = `
+      <p style="font-size:14px;">${esc(c.pendahuluan)}</p>
+      <button class="btn btn-primary" onclick="markDone('${tab}','Pendahuluan','Pendahuluan & Capaian Pembelajaran - ${tab}','Membaca capaian pembelajaran.','Selesai')">Tandai Sudah Dibaca &amp; Sinkronkan</button>
+    `;
+  } else if (ui.meetingTab === 'materi') {
+    bodyHtml = `
+      <ul style="padding-left:18px;margin-top:0;">
+        ${c.materi.map(m => `<li style="margin-bottom:8px;">${esc(m)}</li>`).join('')}
+      </ul>
+      ${customMats.length ? `
+        <h3 style="margin:16px 0 8px;font-size:14.5px;">Materi &amp; Tautan Tambahan dari Guru</h3>
+        ${customMats.map(m => `
+          <div class="mat-item">
+            <div>
+              <div style="font-weight:700;">${esc(m.judul)} <span class="badge b-gray">${esc(m.kategori)}</span></div>
+              <div class="subtext">${esc(m.deskripsi)}</div>
+              ${safeUrl(m.urlTautan) ? `<div style="margin-top:6px;"><a href="${esc(safeUrl(m.urlTautan))}" target="_blank" rel="noopener">Buka Tautan Materi &#8599;</a></div>` : ''}
+            </div>
+            <span class="subtext">${esc(m.waktu)}</span>
+          </div>
+        `).join('')}
+      ` : ''}
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="markDone('${tab}','Materi','E-Book / Materi - ${tab}','Menyelesaikan pembacaan materi inti.','Selesai')">Tandai Materi Selesai Dibaca</button>
+    `;
+  } else if (ui.meetingTab === 'aktivitas') {
+    bodyHtml = `
+      <p>${esc(c.aktivitas)}</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Catatan / Jawaban LKPD Anda</label>
+        <textarea id="actAns" placeholder="Tulis hasil pengamatan atau jawaban Anda di sini...">${esc(draft.aktivitas || '')}</textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveActivity('${tab}')">Simpan &amp; Sinkronkan Aktivitas</button>
+    `;
+  } else if (ui.meetingTab === 'game') {
+    bodyHtml = `
+      <p><b>Simulasi Kalkulator Perencanaan PLTS Rumahan:</b> masukkan data beban dan klik Hitung untuk melihat kebutuhan panel surya, baterai, dan inverter sekaligus mencatat skor aktivitas Game Edukasi.</p>
+      <div class="grid grid-4" style="margin-bottom:12px;">
+        <div class="field"><label>Total Energi Harian (Wh)</label><input class="input" type="number" id="gWh" value="${esc(draft.gWh || 2000)}" min="100"></div>
+        <div class="field"><label>PSH Lokasi (Jam)</label><input class="input" type="number" step="0.1" id="gPsh" value="${esc(draft.gPsh || 4.5)}" min="1"></div>
+        <div class="field"><label>Tegangan Sistem (V)</label>
+          <select id="gVolt"><option value="12">12 V</option><option value="24" selected>24 V</option><option value="48">48 V</option></select>
+        </div>
+        <div class="field"><label>DoD Baterai</label>
+          <select id="gDod"><option value="0.5">Lead-Acid (50%)</option><option value="0.8" selected>LiFePO4 (80%)</option></select>
+        </div>
+      </div>
+      <button class="btn btn-amber" onclick="runPltsSim('${tab}')">Hitung Simulasi &amp; Catat Progres</button>
+      <div id="simResult" style="margin-top:12px;"></div>
+    `;
+  } else if (ui.meetingTab === 'project') {
+    bodyHtml = `
+      <p>${esc(c.project)}</p>
+      <div class="grid" style="gap:10px;max-width:640px;">
+        <div class="field"><label>Judul Laporan / Proyek</label><input class="input" id="prjTitle" value="${esc(draft.prjTitle || '')}" placeholder="Contoh: Perancangan PLTS Rumahan 1300 VA"></div>
+        <div class="field"><label>Tautan Google Drive / YouTube / PDF</label><input class="input" id="prjUrl" value="${esc(draft.prjUrl || '')}" placeholder="https://drive.google.com/..."></div>
+        <div class="field"><label>Ringkasan Singkat</label><textarea id="prjNote" placeholder="Ringkas hasil perancangan Anda...">${esc(draft.prjNote || '')}</textarea></div>
+        <button class="btn btn-primary" style="width:fit-content;" onclick="submitProject('${tab}')">Kumpulkan Project &amp; Sinkronkan</button>
+      </div>
+    `;
+  } else if (ui.meetingTab === 'evaluasi') {
+    bodyHtml = `
+      <div id="quizWrap">
+        ${c.evaluasi.map((item, idx) => `
+          <div class="q-box">
+            <div style="font-weight:700;">${idx + 1}. ${esc(item.q)}</div>
+            ${item.opts.map((opt, oi) => `
+              <label class="opt-lbl"><input type="radio" name="qz_${idx}" value="${oi}"> <span>${esc(opt)}</span></label>
+            `).join('')}
+          </div>
+        `).join('')}
+        <button class="btn btn-primary" onclick="gradeQuiz('${tab}')">Kirim Jawaban &amp; Hitung Skor</button>
+        <div id="quizResult" style="margin-top:12px;"></div>
+      </div>
+    `;
+  }
+
+  $('mainView').innerHTML = `
+    <div class="card card-amber-top">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn btn-sm" onclick="ui.selectedMeeting=null;renderBeranda()">&#8592; Kembali ke Beranda</button>
+        <span class="badge b-blue">${esc(tab)}</span>
+      </div>
+      <h1 class="h-title">${esc(c.judul)}</h1>
+      <p class="h-sub">${esc(c.ringkas)}</p>
+      <div class="pill-bar" style="margin-top:14px;">
+        ${subTabs.map(([k, lbl]) => `<button class="pill ${ui.meetingTab === k ? 'active-teal' : ''}" onclick="ui.meetingTab='${k}';renderMeetingDetail()">${lbl}</button>`).join('')}
+      </div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">${bodyHtml}</div>
+    </div>
+  `;
+}
+
+function markDone(tab, kategori, item, detail, statusSkor, skorAngka = '', data = {}) {
+  addLog({ tabSheet: tab, kategori, item, detail, statusSkor, skorAngka, data });
+  toast('Progres ' + kategori + ' (' + tab + ') disimpan & dijadwalkan sinkron.');
+}
+
+function saveActivity(tab) {
+  const ans = $('actAns').value.trim();
+  if (!ans) { toast('Tulis jawaban LKPD terlebih dahulu.', 'warn'); return; }
+  const u = currentUser();
+  state.drafts[u.nim + '::' + tab] = Object.assign({}, state.drafts[u.nim + '::' + tab], { aktivitas: ans });
+  saveState();
+  markDone(tab, 'Aktivitas', 'LKPD Aktivitas - ' + tab, ans.slice(0, 140), 'Terkumpul', '', { jawaban: ans });
+}
+
+function runPltsSim(tab) {
+  const wh = Number($('gWh').value || 0);
+  const psh = Number($('gPsh').value || 4.5);
+  const volt = Number($('gVolt').value || 24);
+  const dod = Number($('gDod').value || 0.8);
+  if (wh <= 0 || psh <= 0) { toast('Nilai energi dan PSH harus lebih dari 0.', 'warn'); return; }
+  const wpMin = Math.ceil((wh / 0.8) / psh);
+  const ahMin = Math.ceil(wh / (volt * dod));
+  const invMin = Math.ceil((wh / 5) * 1.3);
+  const u = currentUser();
+  state.drafts[u.nim + '::' + tab] = Object.assign({}, state.drafts[u.nim + '::' + tab], { gWh: wh, gPsh: psh });
+  saveState();
+  $('simResult').innerHTML = `
+    <div class="grid grid-3">
+      <div class="kpi"><div class="kpi-val">${wpMin} Wp</div><div class="kpi-lbl">Panel Surya Min. (Efisiensi 80%)</div></div>
+      <div class="kpi"><div class="kpi-val">${ahMin} Ah</div><div class="kpi-lbl">Baterai ${volt}V Min. (DoD ${Math.round(dod*100)}%)</div></div>
+      <div class="kpi"><div class="kpi-val">${invMin} W</div><div class="kpi-lbl">Estimasi Rating Inverter Min.</div></div>
+    </div>
+  `;
+  markDone(tab, 'Game Edukasi', 'Simulasi Kalkulator PLTS - ' + tab, `Beban ${wh} Wh/hari, PSH ${psh}j -> ${wpMin} Wp, ${ahMin} Ah (${volt}V).`, 'Selesai Simulasi', 100, { wh, psh, volt, dod, wpMin, ahMin, invMin });
+}
+
+function submitProject(tab) {
+  const title = $('prjTitle').value.trim();
+  const url = $('prjUrl').value.trim();
+  const note = $('prjNote').value.trim();
+  if (!title) { toast('Judul proyek wajib diisi.', 'warn'); return; }
+  if (url && !safeUrl(url)) { toast('Tautan harus diawali http:// atau https://', 'warn'); return; }
+  const u = currentUser();
+  state.drafts[u.nim + '::' + tab] = Object.assign({}, state.drafts[u.nim + '::' + tab], { prjTitle: title, prjUrl: url, prjNote: note });
+  saveState();
+  markDone(tab, 'Project', 'Project: ' + title, (url ? url + ' — ' : '') + note.slice(0, 120), 'Terkumpul', '', { title, url, note });
+}
+
+function gradeQuiz(tab) {
+  const qs = CURRICULUM[tab].evaluasi;
+  let correct = 0;
+  for (let i = 0; i < qs.length; i++) {
+    const sel = document.querySelector(`input[name="qz_${i}"]:checked`);
+    if (!sel) { toast('Jawab seluruh soal evaluasi terlebih dahulu.', 'warn'); return; }
+    if (Number(sel.value) === qs[i].ans) correct++;
+  }
+  const score = Math.round((correct / qs.length) * 100);
+  const lulus = score >= 70;
+  const statusStr = `Skor: ${score} (${lulus ? 'Lulus' : 'Remedial'})`;
+  const detailStr = `Benar ${correct} dari ${qs.length} soal.`;
+  $('quizResult').innerHTML = `<div class="banner-green" style="${lulus ? '' : 'background:var(--amber-soft);border-color:#fde68a;color:#92400e;'}"><b>${esc(statusStr)}</b> — ${esc(detailStr)}</div>`;
+  addLog({
+    tabSheet: tab,
+    kategori: 'Evaluasi',
+    item: `Kuis Evaluasi ${tab.replace('Pertemuan ', '')}: ${CURRICULUM[tab].judul}`,
+    detail: detailStr,
+    statusSkor: statusStr,
+    skorAngka: score,
+    data: { correct, total: qs.length }
+  });
+  toast('Skor evaluasi tercatat: ' + score + '!');
+}
+
+/* =====================================================================
+ * 2. FORUM DISKUSI (TERSINKRON LINTAS SISWA & GURU)
+ * ===================================================================== */
+function renderForum() {
+  const filters = ['Semua', 'Umum', ...MEETING_TABS];
+  const activePosts = state.forumPosts.filter(p => p.status !== 'deleted');
+  const roots = activePosts
+    .filter(p => !p.parentId && (ui.forumFilter === 'Semua' || p.tabSheet === ui.forumFilter))
+    .sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
+
+  $('mainView').innerHTML = `
+    <div class="card card-amber-top">
+      <div class="card-header">
+        <div>
+          <h1 class="h-title">Forum Diskusi PLTS</h1>
+          <p class="h-sub">Semua topik dan balasan tersimpan di tab <b>Forum</b> Google Sheets agar terlihat oleh seluruh kelas.</p>
+        </div>
+        <button class="btn btn-sm" onclick="fullTwoWaySync()">Sinkronkan Forum</button>
+      </div>
+      <form onsubmit="submitForumPost(event, '')" class="grid" style="gap:10px;background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="field"><label>Judul Topik</label><input class="input" id="fJudul" required placeholder="Contoh: Tips memilih MPPT untuk 2 panel seri"></div>
+          <div class="field"><label>Pertemuan</label>
+            <select id="fTab"><option value="Umum">Umum</option>${MEETING_TABS.map(t => `<option>${t}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="field"><label>Pesan / Pertanyaan</label><textarea id="fIsi" required placeholder="Tulis pertanyaan atau tanggapan Anda..."></textarea></div>
+        <button class="btn btn-primary" style="width:fit-content;" type="submit">Kirim Topik Diskusi</button>
+      </form>
+      <div class="pill-bar">
+        ${filters.map(f => `<button class="pill ${ui.forumFilter === f ? 'active-teal' : ''}" onclick="ui.forumFilter='${f}';renderForum()">${f}</button>`).join('')}
+      </div>
+      <div style="margin-top:12px;">
+        ${roots.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:28px;">Belum ada diskusi pada filter ini.</div>` :
+          roots.map(p => {
+            const replies = activePosts.filter(r => r.parentId === p.postId).sort((a, b) => String(a.waktu).localeCompare(String(b.waktu)));
+            const canDel = isGuru() || p.nim.toLowerCase() === currentUser().nim.toLowerCase();
+            return `
+              <div class="forum-item">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <span class="badge b-blue">${esc(p.tabSheet)}</span>
+                    <span class="badge ${p.peran === 'guru' ? 'b-amber' : 'b-gray'}">${esc(p.peran === 'guru' ? 'Guru' : 'Siswa')}</span>
+                    <span class="badge ${p.syncStatus === 'synced' ? 'b-green' : 'b-amber'}">${p.syncStatus === 'synced' ? 'Terkirim' : 'Pending'}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="subtext">${esc(p.waktu)}</span>
+                    ${canDel ? `<button class="btn btn-danger btn-sm" onclick="deleteForumPost('${esc(p.postId)}')">Hapus</button>` : ''}
+                  </div>
+                </div>
+                <div style="font-weight:800;margin-top:6px;font-size:15px;">${esc(p.judul)}</div>
+                <div class="subtext">Oleh <b>${esc(p.nama)}</b> (${esc(p.nim)})</div>
+                <p style="margin:8px 0 10px;white-space:pre-wrap;">${esc(p.isi)}</p>
+                ${replies.map(r => `
+                  <div class="forum-reply">
+                    <div style="font-size:12px;"><b>${esc(r.nama)}</b> (${esc(r.peran)}) · <span class="subtext">${esc(r.waktu)}</span></div>
+                    <div style="margin-top:3px;white-space:pre-wrap;">${esc(r.isi)}</div>
+                  </div>
+                `).join('')}
+                <form onsubmit="submitForumPost(event, '${esc(p.postId)}')" style="display:flex;gap:8px;margin-top:10px;">
+                  <input class="input" name="replyText" required placeholder="Tulis balasan...">
+                  <button class="btn btn-sm btn-teal" type="submit">Balas</button>
+                </form>
+              </div>
+            `;
+          }).join('')
+        }
+      </div>
+    </div>
+  `;
+}
+
+async function submitForumPost(e, parentId) {
+  e.preventDefault();
+  const u = currentUser();
+  const now = nowStr();
+  let tabSheet = 'Umum', judul = '', isi = '';
+  if (parentId) {
+    isi = e.target.replyText.value.trim();
+    const parent = state.forumPosts.find(x => x.postId === parentId);
+    tabSheet = parent ? parent.tabSheet : 'Umum';
+    judul = parent ? 'Re: ' + parent.judul : 'Balasan';
+  } else {
+    judul = $('fJudul').value.trim();
+    tabSheet = $('fTab').value;
+    isi = $('fIsi').value.trim();
+  }
+  if (!isi) return;
+  const post = { postId: genId('post'), parentId: parentId || '', tabSheet, nama: u.nama, nim: u.nim, peran: u.role, judul, isi, waktu: now, status: 'active', syncStatus: 'pending', updatedAt: now };
+  state.forumPosts.unshift(post);
+  saveState();
+  addLog({ tabSheet: tabSheet === 'Umum' ? 'Pertemuan 1' : tabSheet, kategori: 'Diskusi', item: parentId ? 'Membalas Diskusi: ' + judul : 'Topik Diskusi: ' + judul, detail: isi.slice(0, 120), statusSkor: 'Terkirim di Forum' });
+
+  if (cfg.webhookUrl) {
+    try {
+      const res = await apiPost({ action: 'post_forum', post });
+      if (res.ok) { post.syncStatus = 'synced'; saveState(); }
+    } catch (_) {}
+  }
+  renderForum();
+}
+
+async function deleteForumPost(postId) {
+  if (!confirm('Hapus posting diskusi ini?')) return;
+  const p = state.forumPosts.find(x => x.postId === postId);
+  if (p) { p.status = 'deleted'; p.updatedAt = nowStr(); p.syncStatus = 'pending'; saveState(); }
+  if (cfg.webhookUrl) {
+    try {
+      await apiPost({ action: 'delete_forum', postId, nim: currentUser().nim, teacherKey: isGuru() ? getGuruKey() : '' });
+      if (p) { p.syncStatus = 'synced'; saveState(); }
+    } catch (_) {}
+  }
+  renderForum();
+}
+
+/* =====================================================================
+ * 3. LEARNING ANALYTICS
+ * ===================================================================== */
+function renderAnalytics() {
+  const u = currentUser();
+  const logs = visibleLogsForRole();
+  const evals = logs.filter(l => l.kategori === 'Evaluasi' && l.skorAngka !== '');
+  const avgScore = evals.length ? Math.round(evals.reduce((s, l) => s + Number(l.skorAngka || 0), 0) / evals.length) : 0;
+  const syncedPct = logs.length ? Math.round((logs.filter(l => l.syncStatus === 'synced').length / logs.length) * 100) : 100;
+
+  let guruRecap = '';
+  if (isGuru()) {
+    const byNim = new Map();
+    state.accounts.filter(a => a.role === 'siswa').forEach(a => byNim.set(a.nim.toLowerCase(), { nim: a.nim, nama: a.nama, kelas: a.kelas || '-', secs: a.totalStudySeconds || 0, logs: [] }));
+    state.logs.forEach(l => {
+      if (l.peran === 'guru' || l.kategori === 'Uji Sinkronisasi') return;
+      const k = String(l.nim).toLowerCase();
+      if (!byNim.has(k)) byNim.set(k, { nim: l.nim, nama: l.nama, kelas: l.kelas || '-', secs: 0, logs: [] });
+      byNim.get(k).logs.push(l);
+    });
+    const list = Array.from(byNim.values()).filter(s => {
+      const q = ui.analyticsSearch.toLowerCase();
+      return !q || s.nama.toLowerCase().includes(q) || s.nim.toLowerCase().includes(q) || s.kelas.toLowerCase().includes(q);
+    });
+    guruRecap = `
+      <div class="card">
+        <div class="card-header">
+          <div><h2 class="h-title" style="font-size:16px;">Rekap Siswa (${list.length} Akun)</h2></div>
+          <input class="input" style="max-width:260px;" placeholder="Cari nama / NIM / kelas..." value="${esc(ui.analyticsSearch)}" oninput="ui.analyticsSearch=this.value;renderAnalytics()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Siswa</th><th>Kelas</th><th>Aktivitas</th><th>Progres Pertemuan</th><th>Rata-rata Evaluasi</th><th>Waktu Belajar</th></tr></thead>
+            <tbody>
+              ${list.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">Belum ada data siswa. Klik "Tarik Data dari Sheets" di Dashboard.</td></tr>` :
+                list.map(s => {
+                  const ev = s.logs.filter(l => l.kategori === 'Evaluasi' && l.skorAngka !== '');
+                  const avg = ev.length ? Math.round(ev.reduce((a, b) => a + Number(b.skorAngka || 0), 0) / ev.length) : '-';
+                  const doneTabs = MEETING_TABS.filter(t => s.logs.some(l => l.tabSheet === t)).length;
+                  return `<tr><td><b>${esc(s.nama)}</b><div class="subtext">${esc(s.nim)}</div></td><td>${esc(s.kelas)}</td><td>${s.logs.length} log</td><td>${doneTabs}/5 pertemuan</td><td>${avg === '-' ? '-' : `<b>${avg}</b>`}</td><td>${fmtDur(s.secs)}</td></tr>`;
+                }).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  $('mainView').innerHTML = `
+    <div class="card card-amber-top">
+      <h1 class="h-title">Learning Analytics</h1>
+      <p class="h-sub">${isGuru() ? 'Ringkasan performa kelas berdasarkan seluruh data lokal & Google Sheets.' : 'Ringkasan progres belajar akun ' + esc(u.nama) + '.'}</p>
+      <div class="grid grid-4" style="margin-top:14px;">
+        <div class="kpi"><div class="kpi-val">${logs.length}</div><div class="kpi-lbl">Total Baris Log</div></div>
+        <div class="kpi"><div class="kpi-val">${avgScore}</div><div class="kpi-lbl">Rata-rata Skor Evaluasi</div></div>
+        <div class="kpi"><div class="kpi-val">${fmtDur(u.totalStudySeconds || 0)}</div><div class="kpi-lbl">Waktu Belajar Akun Ini</div></div>
+        <div class="kpi"><div class="kpi-val">${syncedPct}%</div><div class="kpi-lbl">Tersinkron ke Sheets</div></div>
+      </div>
+      <div style="margin-top:18px;">
+        <h3 style="font-size:14.5px;margin:0 0 10px;">Aktivitas per Pertemuan</h3>
+        ${MEETING_TABS.map(tab => {
+          const cnt = logs.filter(l => l.tabSheet === tab).length;
+          const pct = Math.min(100, logs.length ? Math.round((cnt / Math.max(1, logs.length)) * 100) : 0);
+          return `
+            <div style="margin-bottom:9px;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;"><b>${tab}</b><span>${cnt} aktivitas</span></div>
+              <div class="progress-bar" style="margin-top:4px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    ${guruRecap}
+  `;
+}
+
+/* =====================================================================
+ * 4. DASHBOARD GURU & SHEETS / SINKRONISASI AKUN
+ * ===================================================================== */
+function renderDashboard() {
+  const u = currentUser();
+  const guru = isGuru();
+  const allMine = visibleLogsForRole();
+  const cntSynced = allMine.filter(l => l.syncStatus === 'synced').length;
+  const cntPending = allMine.filter(l => l.syncStatus === 'pending').length;
+  const cntFailed = allMine.filter(l => l.syncStatus === 'failed').length;
+
+  $('mainView').innerHTML = `
+    <div class="card card-amber-top">
+      <div class="card-header">
+        <div>
+          <h1 class="h-title">
+            ${guru ? 'Dashboard Guru: Sinkronisasi Progres &amp; Google Sheets' : 'Sinkronisasi Akun Saya &amp; Google Sheets'}
+            <span class="badge b-green">1 Tab = 1 Pertemuan</span>
+          </h1>
+          <p class="h-sub">Setiap progres (Pendahuluan, Materi, Aktivitas, Game Edukasi, Project, Evaluasi, hingga Diskusi) otomatis masuk ke tab pertemuan di Google Spreadsheet serta dapat diunggah/ditarik ulang kapan saja.</p>
+          ${cfg.spreadsheetName ? `<div class="subtext" style="margin-top:5px;">Terhubung ke: <b>${esc(cfg.spreadsheetName)}</b> · Sinkron terakhir: ${esc(cfg.lastSyncAt || '-')}</div>` : ''}
+        </div>
+        <div class="btn-row">
+          ${guru ? `<button class="btn btn-sm" onclick="showAppsScriptModal()">&lt;/&gt; Kode Apps Script</button>` : ''}
+          <button class="btn btn-sm btn-blue" onclick="triggerImportFile()">Upload File (.json / .csv)</button>
+          <button class="btn btn-sm" onclick="downloadBackupJSON()">Backup Akun (.json)</button>
+          <button class="btn btn-sm btn-teal" onclick="downloadCSV()">Unduh CSV (Semua)</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:14px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;">
+        <button class="btn btn-primary" onclick="syncBatch({forceAll:true, includeAllAccounts:${guru}})">Upload Semua Isi Akun ke Sheets</button>
+        <button class="btn btn-teal" onclick="pullAll()">Tarik Data dari Sheets</button>
+        <button class="btn btn-amber" onclick="fullTwoWaySync()">Sinkron Dua Arah</button>
+        <span class="badge b-green">Terkirim: ${cntSynced}</span>
+        <span class="badge b-amber">Menunggu: ${cntPending}</span>
+        <span class="badge b-red">Gagal: ${cntFailed}</span>
+      </div>
+
+      <div class="sync-row ${guru ? '' : 'siswa'}">
+        <div class="field">
+          <label>URL Web App Google Apps Script</label>
+          <input class="input" id="inpWebhook" value="${esc(cfg.webhookUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        ${guru ? `
+          <div class="field">
+            <label>Kode Guru (rahasia, tidak masuk link siswa)</label>
+            <input class="input" type="password" id="inpGuruKey" value="${esc(getGuruKey())}" placeholder="Default: PLTS-GURU-2026">
+          </div>
+          <div class="field">
+            <label>Tab Uji Kirim</label>
+            <select id="selTestTab">${MEETING_TABS.map(t => `<option>${t}</option>`).join('')}</select>
+          </div>
+        ` : ''}
+        <button class="btn btn-amber" onclick="saveWebhookSettings()">Simpan URL</button>
+        <button class="btn btn-primary" onclick="testPing()">Test Kirim</button>
+      </div>
+
+      ${guru ? `
+        <div class="banner-blue">
+          <div><b>Bagikan Link Kelas ke Siswa:</b> Agar HP/laptop siswa otomatis terhubung ke Google Spreadsheet Anda tanpa mengatur URL manual, bagikan tautan kelas ini (aman tanpa Kode Guru):</div>
+          <button class="btn btn-blue btn-sm" onclick="copyStudentLink()">Salin Link Kelas Siswa</button>
+        </div>
+      ` : ''}
     </div>
 
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-8">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div class="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
-                <i class="fa-solid fa-sun text-amber-500"></i>
-                <span>Solaris — Belajar PLTS Digital</span>
-            </div>
+    ${guru ? `
+      <div class="card">
+        <h2 class="h-title" style="font-size:16px;margin-bottom:10px;">Upload / Tambah Materi Kustom (Tersinkron ke Semua Siswa)</h2>
+        <form onsubmit="saveCustomMaterial(event)" class="grid grid-2" style="gap:10px;">
+          <div class="field"><label>Judul Materi / Tugas</label><input class="input" id="matJudul" required placeholder="Contoh: Modul PDF Perhitungan PLTS"></div>
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="field"><label>Pertemuan</label><select id="matTab">${MEETING_TABS.map(t => `<option>${t}</option>`).join('')}</select></div>
+            <div class="field"><label>Kategori</label><select id="matKat"><option>Materi</option><option>Aktivitas</option><option>Project</option></select></div>
+          </div>
+          <div class="field"><label>Tautan Google Drive / YouTube / PDF</label><input class="input" id="matUrl" placeholder="https://drive.google.com/..."></div>
+          <div class="field"><label>Deskripsi Singkat</label><input class="input" id="matDesc" placeholder="Petunjuk untuk siswa..."></div>
+          <div><button class="btn btn-primary" type="submit">Simpan &amp; Publikasikan ke Sheets</button></div>
+        </form>
+        ${state.materials.filter(m => m.status !== 'deleted').length ? `
+          <div style="margin-top:12px;">
+            ${state.materials.filter(m => m.status !== 'deleted').map(m => `
+              <div class="mat-item">
+                <div>
+                  <b>${esc(m.judul)}</b> <span class="badge b-blue">${esc(m.tabSheet)}</span> <span class="badge b-gray">${esc(m.kategori)}</span>
+                  <div class="subtext">${esc(m.deskripsi)} ${safeUrl(m.urlTautan) ? '· <a href="' + esc(safeUrl(m.urlTautan)) + '" target="_blank" rel="noopener">Tautan</a>' : ''}</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteCustomMaterial('${esc(m.materiId)}')">Hapus</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
 
-            <div class="flex flex-wrap items-center justify-center gap-4">
-                <button type="button" onclick="bukaHalaman('sumber-belajar')" class="hover:text-slate-900 dark:hover:text-white transition-colors">Sumber Belajar</button>
-                <button type="button" onclick="bukaHalaman('game-interaktif')" class="hover:text-slate-900 dark:hover:text-white transition-colors">Game Interaktif</button>
-                <button type="button" onclick="bukaHalaman('kelas-digital')" class="hover:text-slate-900 dark:hover:text-white transition-colors">Kelas Digital</button>
-                <button type="button" onclick="bukaHalaman('bank-soal')" class="hover:text-slate-900 dark:hover:text-white transition-colors">Bank Soal</button>
-            </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="h-title" style="font-size:16px;">Log Progres &amp; Aktivitas (${allMine.length} Baris)</h2>
+        <input class="input" style="max-width:250px;" placeholder="Cari nama, NIM, atau aktivitas..." value="${esc(ui.logSearch)}" oninput="ui.logSearch=this.value;renderLogTable()">
+      </div>
+      <div class="pill-bar">
+        ${['Semua', ...LOG_CATEGORIES].map(cat => `<button class="pill ${ui.logCat === cat ? 'active-amber' : ''}" onclick="ui.logCat='${cat}';renderDashboard()">${cat}</button>`).join('')}
+      </div>
+      <div class="pill-bar">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted);">TAB SHEET:</span>
+        ${['Semua Pertemuan', ...MEETING_TABS].map(t => `<button class="pill ${ui.logTab === t ? 'active-teal' : ''}" onclick="ui.logTab='${t}';renderDashboard()">${t}</button>`).join('')}
+      </div>
+      <div class="pill-bar">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted);">STATUS:</span>
+        ${['Semua Status', 'Terkirim', 'Menunggu', 'Gagal'].map(s => `<button class="pill ${ui.logStatus === s ? 'active-blue' : ''}" onclick="ui.logStatus='${s}';renderDashboard()">${s}</button>`).join('')}
+      </div>
+      <div id="logTableWrap" style="margin-top:10px;"></div>
+    </div>
+  `;
+  renderLogTable();
+}
 
-            <p class="text-slate-400">&copy; 2026 Solaris</p>
+function renderLogTable() {
+  const q = ui.logSearch.toLowerCase();
+  const rows = visibleLogsForRole().filter(l => {
+    if (ui.logCat !== 'Semua' && l.kategori !== ui.logCat) return false;
+    if (ui.logTab !== 'Semua Pertemuan' && l.tabSheet !== ui.logTab) return false;
+    if (ui.logStatus === 'Terkirim' && l.syncStatus !== 'synced') return false;
+    if (ui.logStatus === 'Menunggu' && l.syncStatus !== 'pending') return false;
+    if (ui.logStatus === 'Gagal' && l.syncStatus !== 'failed') return false;
+    if (q && !(l.nama + ' ' + l.nim + ' ' + l.item + ' ' + l.detail).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('logTableWrap').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Waktu</th><th>Nama Siswa</th><th>Tab Sheet</th><th>Kategori</th><th>Item / Aktivitas</th><th>Status / Skor</th><th>Sinkronisasi</th></tr></thead>
+        <tbody>
+          ${rows.length === 0 ? `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">Tidak ada log yang cocok dengan filter ini.</td></tr>` :
+            rows.map(l => {
+              const badgeCls = l.syncStatus === 'synced' ? 'b-green' : l.syncStatus === 'failed' ? 'b-red' : 'b-amber';
+              const badgeTxt = l.syncStatus === 'synced' ? 'Terkirim' : l.syncStatus === 'failed' ? 'Gagal' : 'Menunggu';
+              return `
+                <tr>
+                  <td style="white-space:nowrap;">${esc(l.waktu)}</td>
+                  <td><b>${esc(l.nama)}</b><div class="subtext">NIM/NIP. ${esc(l.nim)}</div></td>
+                  <td><span class="badge b-blue">${esc(l.tabSheet)}</span></td>
+                  <td><span class="badge b-amber">${esc(l.kategori)}</span></td>
+                  <td><b>${esc(l.item)}</b><div class="subtext">${esc(l.detail)}</div></td>
+                  <td><b>${esc(l.statusSkor)}</b></td>
+                  <td style="white-space:nowrap;">
+                    <span class="badge ${badgeCls}" title="${esc(l.lastError || '')}">${badgeTxt}</span>
+                    ${l.syncStatus !== 'synced' ? `<button class="btn btn-sm" style="margin-left:4px;" onclick="syncSingleLog('${esc(l.syncId)}')">Kirim</button>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function saveWebhookSettings() {
+  cfg.webhookUrl = $('inpWebhook').value.trim();
+  saveCfg();
+  if ($('inpGuruKey')) setGuruKey($('inpGuruKey').value, true);
+  toast('Pengaturan URL & koneksi disimpan.');
+  updateSyncDot();
+}
+
+function copyStudentLink() {
+  if (!cfg.webhookUrl) { toast('Simpan URL Web App terlebih dahulu.', 'warn'); return; }
+  const base = window.location.origin + window.location.pathname;
+  const link = base + '?webhook=' + encodeURIComponent(cfg.webhookUrl);
+  navigator.clipboard.writeText(link).then(() => toast('Link Kelas Siswa disalin!')).catch(() => prompt('Salin link ini:', link));
+}
+
+async function saveCustomMaterial(e) {
+  e.preventDefault();
+  const u = currentUser();
+  const url = $('matUrl').value.trim();
+  if (url && !safeUrl(url)) { toast('Tautan harus diawali http:// atau https://', 'warn'); return; }
+  const mat = {
+    materiId: genId('mat'),
+    tabSheet: $('matTab').value,
+    kategori: $('matKat').value,
+    judul: $('matJudul').value.trim(),
+    deskripsi: $('matDesc').value.trim(),
+    urlTautan: url,
+    dibuatOleh: u.nama,
+    waktu: nowStr(),
+    status: 'active',
+    syncStatus: 'pending',
+    updatedAt: nowStr()
+  };
+  state.materials.unshift(mat);
+  saveState();
+  if (cfg.webhookUrl) {
+    try {
+      const res = await apiPost({ action: 'save_material', teacherKey: getGuruKey(), material: mat });
+      if (!res.ok) throw new Error(res.error);
+      mat.syncStatus = 'synced';
+      saveState();
+      toast('Materi kustom tersinkron ke Google Sheets!');
+    } catch (err) { toast('Tersimpan lokal, gagal sinkron: ' + err.message, 'warn'); }
+  } else { toast('Materi disimpan lokal.'); }
+  renderDashboard();
+}
+
+async function deleteCustomMaterial(id) {
+  if (!confirm('Hapus materi kustom ini?')) return;
+  const m = state.materials.find(x => x.materiId === id);
+  if (m) { m.status = 'deleted'; m.updatedAt = nowStr(); saveState(); }
+  if (cfg.webhookUrl) {
+    try { await apiPost({ action: 'delete_material', teacherKey: getGuruKey(), materiId: id }); } catch (_) {}
+  }
+  renderDashboard();
+}
+
+/* =====================================================================
+ * 5. UPLOAD / IMPOR (.JSON & .CSV) & EKSPOR
+ * ===================================================================== */
+function triggerImportFile() {
+  const el = $('hiddenFileInput');
+  el.value = '';
+  el.onchange = handleImportFile;
+  el.click();
+}
+
+function parseCSV(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  const rows = []; let row = []; let field = ''; let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { field += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else field += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        if (ch === '\r') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else if (ch === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
+      else field += ch;
+    }
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+function handleImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    try {
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const obj = JSON.parse(text);
+        const logs = Array.isArray(obj.logs) ? obj.logs : [];
+        const accounts = Array.isArray(obj.accounts) ? obj.accounts : (obj.account ? [obj.account] : []);
+        const forumPosts = Array.isArray(obj.forumPosts) ? obj.forumPosts : [];
+        const materials = Array.isArray(obj.materials) ? obj.materials : [];
+        ui.pendingImport = { source: file.name, type: 'json', logs, accounts, forumPosts, materials, drafts: obj.drafts || {} };
+      } else {
+        const rows = parseCSV(text);
+        if (rows.length < 2) throw new Error('File CSV kosong atau tidak memiliki baris data.');
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const findCol = (...keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+        const iWaktu = findCol('waktu', 'time', 'date');
+        const iNama = findCol('nama siswa', 'nama');
+        const iNim = findCol('nim', 'nip');
+        const iKelas = findCol('kelas');
+        const iTab = findCol('tab sheet', 'tab', 'pertemuan');
+        const iKat = findCol('kategori', 'category');
+        const iItem = findCol('item / aktivitas', 'item', 'aktivitas');
+        const iDetail = findCol('detail', 'keterangan');
+        const iStatus = findCol('status / skor', 'status', 'skor');
+        const iSkor = findCol('skor_angka', 'nilai');
+        const iId = findCol('sync_id', 'syncid');
+
+        const logs = rows.slice(1).map(r => {
+          const waktu = (iWaktu >= 0 ? r[iWaktu] : '') || nowStr();
+          const nama = (iNama >= 0 ? r[iNama] : '') || (currentUser() ? currentUser().nama : 'Impor CSV');
+          const nim = (iNim >= 0 ? r[iNim] : '') || (currentUser() ? currentUser().nim : '-');
+          const tabSheet = normalizeTabName(iTab >= 0 ? r[iTab] : 'Pertemuan 1');
+          const item = (iItem >= 0 ? r[iItem] : '') || 'Aktivitas Impor';
+          const rawId = iId >= 0 ? String(r[iId] || '').trim() : '';
+          return {
+            syncId: rawId || detId(waktu + '|' + nim + '|' + tabSheet + '|' + item),
+            waktu: waktu.trim(),
+            nama: nama.trim(),
+            nim: nim.trim(),
+            kelas: iKelas >= 0 ? String(r[iKelas] || '').trim() : '',
+            peran: 'siswa',
+            tabSheet,
+            kategori: (iKat >= 0 ? r[iKat] : '') || 'Aktivitas',
+            item: item.trim(),
+            detail: iDetail >= 0 ? String(r[iDetail] || '').trim() : '',
+            statusSkor: (iStatus >= 0 ? String(r[iStatus] || '').trim() : '') || 'Selesai',
+            skorAngka: (iSkor >= 0 && r[iSkor] !== '' && !isNaN(Number(r[iSkor]))) ? Number(r[iSkor]) : '',
+            data: { importedFrom: file.name },
+            syncStatus: 'pending',
+            updatedAt: nowStr()
+          };
+        });
+        ui.pendingImport = { source: file.name, type: 'csv', logs, accounts: [], forumPosts: [], materials: [], drafts: {} };
+      }
+      showImportModal();
+    } catch (err) { toast('File tidak valid: ' + err.message, 'err'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function showImportModal() {
+  const imp = ui.pendingImport;
+  if (!imp) return;
+  $('modalRoot').innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2 class="h-title" style="font-size:17px;">Pratinjau Upload File: ${esc(imp.source)}</h2>
+        <p class="h-sub">Ditemukan: <b>${imp.logs.length} log</b>, <b>${imp.accounts.length} akun</b>, <b>${imp.forumPosts.length} diskusi</b>, <b>${imp.materials.length} materi kustom</b>.</p>
+        ${imp.logs.length ? `
+          <div class="table-wrap" style="margin:12px 0;">
+            <table style="min-width:520px;">
+              <thead><tr><th>Waktu</th><th>Nama</th><th>Tab</th><th>Kategori</th><th>Item</th></tr></thead>
+              <tbody>
+                ${imp.logs.slice(0, 5).map(l => `<tr><td>${esc(l.waktu)}</td><td>${esc(l.nama)}</td><td>${esc(l.tabSheet)}</td><td>${esc(l.kategori)}</td><td>${esc(l.item)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${imp.logs.length > 5 ? `<div class="subtext">...dan ${imp.logs.length - 5} baris lainnya.</div>` : ''}
+        ` : ''}
+        <div class="btn-row" style="margin-top:16px;justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Batal</button>
+          <button class="btn btn-amber" onclick="applyImport(false)">Impor Lokal Saja</button>
+          <button class="btn btn-primary" onclick="applyImport(true)">Impor &amp; Langsung Upload ke Sheets</button>
         </div>
-    </footer>
+      </div>
+    </div>
+  `;
+}
 
-    <!-- ==================== JAVASCRIPT NAVIGASI, MODAL MATERI & TEMA ==================== -->
-    <script>
-        // Daftar ID halaman yang tersedia
-        const daftarHalaman = ['beranda', 'sumber-belajar', 'game-interaktif', 'kelas-digital', 'bank-soal'];
+async function applyImport(andUpload) {
+  const imp = ui.pendingImport;
+  if (!imp) return;
+  imp.accounts.forEach(a => {
+    if (!a || !a.nim) return;
+    const idx = state.accounts.findIndex(x => x.nim.toLowerCase() === String(a.nim).toLowerCase());
+    if (idx === -1) state.accounts.push(a);
+    else state.accounts[idx] = Object.assign({}, state.accounts[idx], a);
+  });
+  imp.logs.forEach(l => {
+    const copy = Object.assign({}, l, { syncStatus: 'pending' });
+    const idx = state.logs.findIndex(x => x.syncId === copy.syncId);
+    if (idx === -1) state.logs.unshift(copy);
+    else state.logs[idx] = copy;
+  });
+  imp.forumPosts.forEach(p => {
+    if (!state.forumPosts.some(x => x.postId === p.postId)) state.forumPosts.push(Object.assign({}, p, { syncStatus: 'pending' }));
+  });
+  imp.materials.forEach(m => {
+    if (!state.materials.some(x => x.materiId === m.materiId)) state.materials.push(Object.assign({}, m, { syncStatus: 'pending' }));
+  });
+  state.drafts = Object.assign({}, state.drafts, imp.drafts || {});
+  saveState();
+  closeModal();
+  toast('Impor selesai: ' + imp.logs.length + ' log masuk ke LMS.');
+  if (andUpload) {
+    if (currentUser()) await syncBatch({ forceAll: false, includeAllAccounts: isGuru() });
+    else toast('Silakan masuk akun dulu lalu klik Upload Semua ke Sheets.', 'warn');
+  }
+  if (currentUser()) renderCurrentView(); else renderAuth();
+}
 
-        /**
-         * Fungsi untuk berpindah antar halaman (Beranda, Sumber Belajar, Game Interaktif, Kelas Digital, Bank Soal)
-         * @param {string} namaHalaman - Nama halaman tujuan
-         */
-        function bukaHalaman(namaHalaman) {
-            if (!daftarHalaman.includes(namaHalaman)) {
-                namaHalaman = 'beranda';
-            }
+function downloadCSV() {
+  const header = ['SYNC_ID','WAKTU','NAMA SISWA','NIM/NIP','KELAS','TAB SHEET','KATEGORI','ITEM / AKTIVITAS','DETAIL','STATUS / SKOR','SKOR_ANGKA','SINKRONISASI'];
+  const q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [header.map(q).join(',')].concat(
+    visibleLogsForRole().map(l => [l.syncId, l.waktu, l.nama, l.nim, l.kelas, l.tabSheet, l.kategori, l.item, l.detail, l.statusSkor, l.skorAngka, l.syncStatus].map(q).join(','))
+  );
+  triggerDownload('\uFEFF' + lines.join('\r\n'), 'rekap-lms-plts-' + nowStr().slice(0, 10) + '.csv', 'text/csv;charset=utf-8;');
+}
 
-            // Sembunyikan semua halaman terlebih dahulu
-            daftarHalaman.forEach(id => {
-                const elemenHalaman = document.getElementById('page-' + id);
-                if (elemenHalaman) {
-                    elemenHalaman.classList.add('hidden');
-                }
-            });
+function downloadBackupJSON() {
+  const u = currentUser();
+  const payload = {
+    app: 'LMS PLTS',
+    version: '2.0',
+    exportedAt: nowStr(),
+    accounts: isGuru() ? state.accounts : (u ? [u] : []),
+    logs: visibleLogsForRole(),
+    forumPosts: state.forumPosts,
+    materials: state.materials,
+    drafts: state.drafts
+  };
+  triggerDownload(JSON.stringify(payload, null, 2), 'backup-akun-lms-plts-' + (u ? u.nim : 'all') + '.json', 'application/json');
+}
 
-            // Tampilkan halaman yang dipilih
-            const halamanAktif = document.getElementById('page-' + namaHalaman);
-            if (halamanAktif) {
-                halamanAktif.classList.remove('hidden');
-            }
+function triggerDownload(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
 
-            // Tampilkan tombol "Beranda" di header jika sedang tidak di halaman beranda
-            const navHomeBtn = document.getElementById('nav-home-btn');
-            if (namaHalaman === 'beranda') {
-                navHomeBtn.classList.add('hidden');
-            } else {
-                navHomeBtn.classList.remove('hidden');
-            }
+function showAppsScriptModal() {
+  $('modalRoot').innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h2 class="h-title" style="font-size:17px;">Panduan Deploy Backend (Code.js)</h2>
+        <ol style="padding-left:18px;font-size:13px;line-height:1.65;">
+          <li>Buka Google Spreadsheet Rekap Nilai &amp; Aktivitas Anda &rarr; menu <b>Ekstensi</b> &rarr; <b>Apps Script</b>.</li>
+          <li>Hapus isi file lama di editor, tempel seluruh isi file <b>Code.js</b> yang sudah dihasilkan.</li>
+          <li>Ubah nilai <code>KODE_GURU</code> (default: <code>PLTS-GURU-2026</code>) sesuai kode rahasia Anda.</li>
+          <li>Simpan, lalu jalankan fungsi <b>setupSemuaTab</b> sekali agar semua tab otomatis dibuat.</li>
+          <li>Klik <b>Terapkan (Deploy) &rarr; Deployment Baru &rarr; Aplikasi Web</b>: Jalankan sebagai <b>Saya</b>, Yang memiliki akses <b>Siapa saja (Anyone)</b>.</li>
+          <li>Salin URL berakhiran <code>/exec</code>, tempel ke kolom URL Web App di Dashboard, klik <b>Simpan URL</b> lalu <b>Test Kirim</b>.</li>
+        </ol>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary" onclick="closeModal()">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
-            // Perbarui hash URL agar tombol Back/Forward browser berfungsi alami
-            if (window.location.hash !== '#' + namaHalaman) {
-                history.pushState(null, '', '#' + namaHalaman);
-            }
+function closeModal() { $('modalRoot').innerHTML = ''; ui.pendingImport = null; }
 
-            // Gulir ke atas halaman
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+/* =====================================================================
+ * TIMER BELAJAR & AUTO-SYNC SAAT ONLINE
+ * ===================================================================== */
+setInterval(() => {
+  const u = currentUser();
+  if (!u || document.hidden) return;
+  u.totalStudySeconds = (u.totalStudySeconds || 0) + 1;
+  studyTickCount++;
+  const el = $('timerText');
+  if (el) el.textContent = fmtDur(u.totalStudySeconds);
+  if (studyTickCount % 10 === 0) saveState();
+  if (studyTickCount % 60 === 0 && cfg.webhookUrl && navigator.onLine) {
+    apiPost({ action: 'update_study_time', nim: u.nim, totalStudySeconds: u.totalStudySeconds }).catch(() => {});
+  }
+}, 1000);
 
-        /**
-         * Otomatis mengubah link Google Drive (/view atau /edit) menjadi mode /preview
-         * agar dapat diputar/dibaca langsung di dalam iframe website.
-         * @param {string} url - Tautan asli materi
-         * @returns {{embedUrl: string, externalUrl: string}}
-         */
-        function siapkanTautanMateri(url) {
-            try {
-                // Konversi otomatis link Google Drive (/view atau /edit) menjadi /preview
-                if (url.includes('drive.google.com/file/d/')) {
-                    const match = url.match(/\/file\/d\/([^/]+)/);
-                    if (match && match[1]) {
-                        const fileId = match[1];
-                        return {
-                            embedUrl: `https://drive.google.com/file/d/${fileId}/preview`,
-                            externalUrl: `https://drive.google.com/file/d/${fileId}/view?usp=sharing`
-                        };
-                    }
-                }
+window.addEventListener('online', () => {
+  if (currentUser() && cfg.webhookUrl) {
+    toast('Koneksi online kembali, menyinkronkan data...');
+    fullTwoWaySync();
+  }
+});
 
-                // Konversi otomatis link YouTube biasa (youtube.com/watch?v=... atau youtu.be/...) menjadi embed
-                if (url.includes('youtube.com/watch') || url.includes('youtu.be/')) {
-                    const ytMatch = url.match(/(?:v=|youtu\.be\/)([^&?/]+)/);
-                    if (ytMatch && ytMatch[1]) {
-                        const videoId = ytMatch[1];
-                        return {
-                            embedUrl: `https://www.youtube.com/embed/${videoId}`,
-                            externalUrl: `https://www.youtube.com/watch?v=${videoId}`
-                        };
-                    }
-                }
-
-                // Konversi otomatis link Google Forms agar tampil rapi di dalam modal
-                if (url.includes('docs.google.com/forms/') && url.includes('/viewform') && !url.includes('embedded=true')) {
-                    const separator = url.includes('?') ? '&' : '?';
-                    return {
-                        embedUrl: `${url}${separator}embedded=true`,
-                        externalUrl: url
-                    };
-                }
-
-                return { embedUrl: url, externalUrl: url };
-            } catch (error) {
-                return { embedUrl: url, externalUrl: url };
-            }
-        }
-
-        let isModalFullscreen = false;
-        let isCurrentGameModal = false;
-
-        /**
-         * Mengatur ukuran jendela modal (normal vs layar penuh)
-         */
-        function terapkanUkuranModal() {
-            const modalDialog = document.getElementById('modal-materi-dialog');
-            const modalBody = document.getElementById('modal-materi-body');
-            const fsIcon = document.getElementById('modal-materi-fullscreen-icon');
-            const fsText = document.getElementById('modal-materi-fullscreen-text');
-
-            if (!modalDialog || !modalBody) return;
-
-            if (isModalFullscreen) {
-                modalDialog.className = 'w-full h-full max-w-none rounded-none sm:rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col transition-all duration-200';
-                modalBody.className = 'relative w-full flex-1 bg-slate-950 transition-all duration-200';
-                if (fsIcon) fsIcon.className = 'fa-solid fa-compress text-[11px]';
-                if (fsText) fsText.textContent = 'Perkecil';
-            } else {
-                const maxWidthClass = isCurrentGameModal ? 'max-w-7xl' : 'max-w-6xl';
-                modalDialog.className = `w-full ${maxWidthClass} rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col transition-all duration-200`;
-                modalBody.className = 'relative w-full h-[78vh] sm:h-[84vh] bg-slate-950 transition-all duration-200';
-                if (fsIcon) fsIcon.className = 'fa-solid fa-expand text-[11px]';
-                if (fsText) fsText.textContent = 'Layar Penuh';
-            }
-        }
-
-        /**
-         * Mengubah mode layar penuh pada modal materi/game
-         */
-        function toggleLayarPenuhModal() {
-            isModalFullscreen = !isModalFullscreen;
-            terapkanUkuranModal();
-        }
-
-        /**
-         * Membuka modal viewer untuk Modul, Video, Game, Kelas Digital, atau Bank Soal
-         * @param {string} kategori - Jenis konten ('Modul', 'Video', 'Game Interaktif', 'Kelas Digital', 'Bank Soal')
-         * @param {string} judul - Judul yang ditampilkan di header modal
-         * @param {string} url - Tautan konten
-         */
-        function bukaMateri(kategori, judul, url) {
-            const modal = document.getElementById('modal-materi');
-            const badge = document.getElementById('modal-materi-badge');
-            const icon = document.getElementById('modal-materi-icon');
-            const kategoriEl = document.getElementById('modal-materi-kategori');
-            const judulEl = document.getElementById('modal-materi-judul');
-            const externalLink = document.getElementById('modal-materi-external');
-            const loader = document.getElementById('modal-materi-loader');
-            const loaderText = document.getElementById('modal-materi-loader-text');
-            const frame = document.getElementById('modal-materi-frame');
-
-            if (!modal || !frame) return;
-
-            const { embedUrl, externalUrl } = siapkanTautanMateri(url);
-            const kategoriLower = (kategori || '').toLowerCase();
-            const isGame = kategoriLower.includes('game');
-            const isVideo = kategoriLower.includes('video');
-            const isKelas = kategoriLower.includes('kelas');
-            const isSoal = kategoriLower.includes('soal') || kategoriLower.includes('kuis');
-            isCurrentGameModal = isGame;
-
-            // Atur badge warna & ikon sesuai jenis konten
-            kategoriEl.textContent = kategori;
-            judulEl.textContent = judul;
-            externalLink.href = externalUrl;
-
-            if (isGame) {
-                badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300';
-                icon.className = 'fa-solid fa-gamepad';
-                loaderText.textContent = 'Memuat game interaktif...';
-            } else if (isKelas) {
-                badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-                icon.className = 'fa-solid fa-chalkboard-user';
-                loaderText.textContent = 'Memuat ruang kelas digital...';
-            } else if (isSoal) {
-                badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300';
-                icon.className = 'fa-solid fa-file-lines';
-                loaderText.textContent = 'Memuat paket soal evaluasi...';
-            } else if (isVideo) {
-                badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
-                icon.className = 'fa-solid fa-circle-play';
-                loaderText.textContent = 'Memuat video pembelajaran...';
-            } else {
-                badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
-                icon.className = 'fa-solid fa-file-pdf';
-                loaderText.textContent = 'Memuat modul pembelajaran...';
-            }
-
-            // Otomatis layar penuh di ponsel saat membuka Game agar kontrol game leluasa
-            isModalFullscreen = isGame && window.innerWidth < 640;
-            terapkanUkuranModal();
-
-            // Tampilkan loader & muat URL ke dalam iframe
-            if (loader) loader.classList.remove('hidden');
-            frame.src = embedUrl;
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        /**
-         * Menutup modal viewer dan menghentikan pemutaran video/game di dalamnya
-         * @param {Event} [event] - Event klik opsional (untuk deteksi klik area gelap di luar dialog)
-         */
-        function tutupMateri(event) {
-            if (event && event.target && event.target.id !== 'modal-materi') {
-                return;
-            }
-
-            const modal = document.getElementById('modal-materi');
-            const frame = document.getElementById('modal-materi-frame');
-
-            if (modal) modal.classList.add('hidden');
-            if (frame) frame.src = '';
-            isModalFullscreen = false;
-            isCurrentGameModal = false;
-            document.body.style.overflow = '';
-        }
-
-        // Sembunyikan indikator loading setelah iframe selesai dimuat
-        const frameMateriEl = document.getElementById('modal-materi-frame');
-        if (frameMateriEl) {
-            frameMateriEl.addEventListener('load', () => {
-                if (!frameMateriEl.getAttribute('src')) return;
-                const loader = document.getElementById('modal-materi-loader');
-                if (loader) loader.classList.add('hidden');
-                if (isCurrentGameModal) {
-                    try {
-                        frameMateriEl.focus();
-                    } catch (e) {
-                        // Abaikan jika fokus lintas-domain dibatasi browser
-                    }
-                }
-            });
-        }
-
-        // Tutup modal saat tombol Escape ditekan
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('modal-materi');
-                if (modal && !modal.classList.contains('hidden')) {
-                    tutupMateri();
-                }
-            }
-        });
-
-        // Tangani navigasi Back/Forward browser
-        window.addEventListener('popstate', () => {
-            const hash = window.location.hash.replace('#', '') || 'beranda';
-            bukaHalaman(hash);
-        });
-
-        // Buka halaman sesuai hash saat pertama kali dimuat
-        window.addEventListener('DOMContentLoaded', () => {
-            const hashAwal = window.location.hash.replace('#', '') || 'beranda';
-            bukaHalaman(hashAwal);
-        });
-
-        // Pengaturan Mode Gelap / Terang
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const htmlEl = document.documentElement;
-
-        if (localStorage.getItem('theme') === 'dark') {
-            htmlEl.classList.add('dark');
-            if (themeIcon) themeIcon.classList.replace('fa-moon', 'fa-sun');
-        }
-
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener('click', () => {
-                htmlEl.classList.toggle('dark');
-                const isDark = htmlEl.classList.contains('dark');
-                localStorage.setItem('theme', isDark ? 'dark' : 'light');
-                if (themeIcon) {
-                    themeIcon.classList.toggle('fa-moon', !isDark);
-                    themeIcon.classList.toggle('fa-sun', isDark);
-                }
-            });
-        }
-    </script>
+checkUrlParams();
+bootApp();
+</script>
 </body>
 </html>
